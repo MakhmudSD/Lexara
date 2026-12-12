@@ -1,30 +1,18 @@
-# Lexara — Frontend
+# Lexara frontend
 
-React 19 + Vite frontend for the Lexara RAG platform.
+React 19 and Vite frontend for Lexara. See the [root README](../README.md#run-locally) for backend setup.
 
-## Setup
+From this directory, with Node.js 24:
 
 ```bash
-npm install
+cp .env.example .env
+npm ci
 npm run dev
 ```
 
-Frontend runs at `http://localhost:5173`
-
-## Environment
-
-```env
-VITE_API_URL=http://localhost:8000
-```
-
-## Test
+Open [http://localhost:5173](http://localhost:5173). Set `VITE_API_URL` in `.env` if your API runs at a different address.
 
 ```bash
-npm run test
-```
-
-## Build
-
-```bash
+npm test
 npm run build
 ```
