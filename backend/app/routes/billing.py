@@ -143,15 +143,16 @@ async def redeem_promo(
 @webhook_router.post("/paddle")
 async def paddle_webhook(request: Request, db: Session = Depends(get_db)) -> JSONResponse:
     """Receive and process Paddle webhook events. Verifies the signature before processing."""
+    if not PADDLE_WEBHOOK_SECRET:
+        return JSONResponse(status_code=503, content={"error": "Billing webhook is unavailable"})
+
     body = await request.body()
     signature = request.headers.get("paddle-signature", "")
-
-    if PADDLE_WEBHOOK_SECRET:
-        try:
-            _verify_paddle_signature(body, signature, PADDLE_WEBHOOK_SECRET)
-        except ValueError as e:
-            logger.warning(f"Paddle webhook signature invalid: {e}")
-            return JSONResponse(status_code=401, content={"error": "Invalid signature"})
+    try:
+        _verify_paddle_signature(body, signature, PADDLE_WEBHOOK_SECRET)
+    except ValueError as exc:
+        logger.warning("Paddle webhook signature invalid: %s", exc)
+        return JSONResponse(status_code=401, content={"error": "Invalid signature"})
 
     try:
         event = json.loads(body)

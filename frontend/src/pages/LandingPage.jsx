@@ -609,7 +609,7 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
               maxDeg={8}
               style={{ '--reveal-delay': '120ms' }}
             >
-              <div className="landing-hero-demo-urlbar">{t('demo_url') || 'app.lexara.ai'}</div>
+              <div className="landing-hero-demo-urlbar">{t('demo_url') || 'Sample conversation'}</div>
               <div className="landing-hero-demo-msg landing-hero-demo-msg--user">{t('landing_demo_question')}</div>
               <div className="landing-hero-demo-msg landing-hero-demo-msg--assistant">
                 {t('landing_demo_answer')}
@@ -812,11 +812,11 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
           </h2>
           <div className="landing-faq-grid" ref={faqRef}>
             {[
-              { q: t('faq_q1') || 'How fast is document indexing?', a: t('faq_a1') || 'Most PDFs and DOCX files are searchable within seconds of upload. Larger documents (50MB+) may take up to 30 seconds.' },
+              { q: t('faq_q1') || 'How fast is document indexing?', a: t('faq_a1') || 'Files become searchable after background indexing finishes. Processing time depends on document size and system load.' },
               { q: t('faq_q2') || 'Can I use Lexara without a credit card?', a: t('faq_a2') || 'Yes. The Free plan requires no payment. Upload up to 5 documents and send 100 queries per month completely free.' },
               { q: t('faq_q3') || 'Does it support multilingual documents?', a: t('faq_a3') || 'Yes. You can upload documents in any language and ask questions in English, Uzbek, Russian, Korean, or Japanese.' },
               { q: t('faq_q4') || 'Are my documents private?', a: t('faq_a4') || 'Yes. Your documents are stored in isolated workspaces and are never used to train our models or shared with other users.' },
-              { q: t('faq_q5') || 'What file formats are supported?', a: t('faq_a5') || 'PDF, DOCX, and TXT files up to 50MB. Support for XLSX and PPTX is on our roadmap.' },
+              { q: t('faq_q5') || 'What file formats are supported?', a: t('faq_a5') || 'PDF, DOCX, and TXT files up to 10 MB.' },
               { q: t('faq_q6') || 'Can I cancel my subscription anytime?', a: t('faq_a6') || 'Yes. Email support@lexara.app to cancel. You keep access until the end of your billing period.' },
             ].map((item, i) => (
               <FAQItem key={i} question={item.q} answer={item.a} />

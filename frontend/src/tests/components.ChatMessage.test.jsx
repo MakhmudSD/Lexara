@@ -160,8 +160,9 @@ describe('ChatMessage — sources', () => {
     expect(screen.getByText(/doc:abcdef/)).toBeTruthy();
   });
 
-  it('truncates long source preview to 120 chars', () => {
-    const longText = 'x'.repeat(200);
+  it('truncates a Pro source preview to 200 characters plus an ellipsis', () => {
+    localStorage.setItem('authUser', JSON.stringify({ plan: 'pro' }));
+    const longText = 'x'.repeat(250);
     const { container } = render(
       <ChatMessage
         role="assistant"
@@ -171,6 +172,6 @@ describe('ChatMessage — sources', () => {
     );
     fireEvent.click(screen.getByRole('button'));
     const preview = container.querySelector('.source-preview');
-    expect(preview.textContent.length).toBeLessThanOrEqual(122); // 120 + '…'
+    expect(preview).toHaveTextContent(`${longText.slice(0, 200)}…`);
   });
 });

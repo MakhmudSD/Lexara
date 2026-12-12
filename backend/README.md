@@ -1,66 +1,36 @@
-# Lexara Backend
+# Lexara backend
 
-FastAPI backend for Lexara — a multilingual RAG-based document Q&A and
-legal research platform.
+The FastAPI API handles authentication, workspace access, file ingestion, document chat, and legal and web-assisted research. PostgreSQL stores workspace records, passages, and pgvector embeddings.
 
-## Architecture
+See the [root README](../README.md#run-locally) for local setup and test commands. The current public API is hosted on [Render](https://lexara-api-ijbt.onrender.com/health).
 
-```
-┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   React Frontend │────│   FastAPI Backend │────│   PostgreSQL    │
-│   (Vercel)       │    │   (Railway)       │    │   (Supabase)    │
-└─────────────────┘    └──────────────────┘    └─────────────────┘
-                               │
-                    ┌──────────┴──────────┐
-                    │                     │
-              ┌─────▼─────┐        ┌──────▼──────┐
-              │  pgvector  │        │   OpenAI    │
-              │ BM25 hybrid│        │ Embeddings  │
-              │  search    │        │ + GPT-4o    │
-              └────────────┘        └─────────────┘
-```
+## Configuration
 
-## Modes
+Copy [`.env.example`](.env.example) to `.env` and configure the services you use.
 
-- **Ask** — Document Q&A with streaming responses and source citations
-- **Research** — Agentic Plan→Search→Reflect→Write pipeline with Tavily web search
-- **Legal** — Korean law database (727 chunks, 5 acts) with article-level citations
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string. Alembic enables pgvector. |
+| `JWT_SECRET_KEY` | Secret used to sign authentication tokens. |
+| `OPENAI_API_KEY` | Credentials for embeddings and chat completions. |
+| `OPENAI_BASE_URL` | Optional OpenAI-compatible API URL. |
+| `EMBEDDING_MODEL` | Defaults to `text-embedding-3-small`. Stored and query vectors must use the same model. |
+| `EMBEDDING_DIMENSION` | Defaults to 1536, which matches the pgvector column. |
+| `CHAT_MODEL` | Defaults to `gpt-4o-mini`. |
+| `ENABLE_RERANKING` | Enables the optional cross-encoder reranker. |
+| `TAVILY_API_KEY` | Enables web search for research. |
+| `LEXARA_LEGAL_ORG_ID` | Identifies the organization hosting the legal corpus. |
+| `PADDLE_WEBHOOK_SECRET` | Required to receive Paddle billing events. |
 
-## Setup
+## Main endpoints
 
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-# Fill in .env values
-alembic upgrade head
-uvicorn app.main:app --reload
-```
-
-## Environment Variables
-
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | PostgreSQL connection string (Supabase) |
-| `OPENAI_API_KEY` | OpenAI API key |
-| `TAVILY_API_KEY` | Tavily search API key |
-| `JWT_SECRET` | JWT signing secret |
-| `LEXARA_LEGAL_ORG_ID` | UUID of the Lexara Legal organization |
-
-## Key Services
-
-| File | Purpose |
-|---|---|
-| `app/services/query_service.py` | Hybrid BM25 + pgvector retrieval with CrossEncoder reranking |
-| `app/services/llm_service.py` | Mode-specific system prompts + OpenAI completion |
-| `app/services/research_agent/loop.py` | Agentic research loop |
-| `app/services/llamaindex_ingestion.py` | PDF parsing with OCR fallback |
-| `app/routes/research.py` | Research endpoint + SSE streaming |
-
-## Testing
-
-```bash
-pytest tests/ -v
-```
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /auth/register`, `POST /auth/login` | Create an account or sign in and receive a JWT. |
+| `GET /workspaces` | List accessible workspaces. |
+| `POST /documents/upload` | Accept a PDF, DOCX, or TXT file and queue indexing. |
+| `GET /documents/{document_id}/status` | Check indexing status. |
+| `POST /chat/query`, `POST /chat/stream` | Retrieve relevant passages and answer with sources. |
+| `GET /legal/workspaces` | List available legal corpus workspaces. |
+| `POST /research/stream` | Stream a web-assisted research report. |
+| `GET /health` | Check API and database availability. |

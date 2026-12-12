@@ -94,7 +94,10 @@ describe('streamChat — SSE parsing', () => {
 
     const onError = vi.fn();
     await streamChat('ws-1', 'Q?', [], vi.fn(), vi.fn(), vi.fn(), onError);
-    expect(onError).toHaveBeenCalledWith('Service unavailable');
+    expect(onError).toHaveBeenCalledWith({
+      code: 'request_failed',
+      message: 'Service unavailable',
+    });
   });
 
   it('calls onError on SSE error event', async () => {

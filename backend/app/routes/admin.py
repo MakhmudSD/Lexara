@@ -267,6 +267,7 @@ async def admin_embeddings_rebuild(
 ) -> dict:
     """Kick off async re-embedding of all workspace chunks (returns 202 immediately)."""
     import logging
+    from app.core.cache import get_retrieval_cache
     from app.services.embedding_service import embed_texts
     from app.db.models import Document, DocumentChunk, Workspace
     from app.services.pgvector_store import store_chunk_embedding
@@ -294,18 +295,20 @@ async def admin_embeddings_rebuild(
                     continue
                 texts = [chunk.text for chunk in chunks]
                 embeddings = embed_texts(texts, settings)
+                if len(embeddings) != len(chunks):
+                    raise ValueError("The embedding provider returned an incomplete batch.")
                 for chunk, embedding in zip(chunks, embeddings):
                     chunk.embedding = embedding
                     store_chunk_embedding(
                         db=session,
                         chunk_id=chunk.id,
-                        chunk_text=chunk.text,
+                        embedding=embedding,
                         metadata={"workspace_id": str(workspace.id)},
-                        settings=settings,
                     )
                 session.commit()
+                get_retrieval_cache().clear()
                 count += 1
-            logger.info("embedding_rebuild_complete workspaces=%d model=%s", count, settings.local_embedding_model)
+            logger.info("embedding_rebuild_complete workspaces=%d model=%s", count, settings.embedding_model)
 
     background_tasks.add_task(_do_rebuild)
-    return {"status": "rebuilding", "model": settings.local_embedding_model}
+    return {"status": "rebuilding", "model": settings.embedding_model}
