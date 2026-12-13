@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 
 import openai
 
@@ -11,6 +12,7 @@ from app.core.config import Settings
 from app.core.exceptions import AppError
 
 OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
+logger = logging.getLogger(__name__)
 
 
 def _get_model(model_name: str = OPENAI_EMBEDDING_MODEL) -> str:
@@ -30,12 +32,23 @@ def _embed_via_openai(texts: list[str], settings: Settings) -> list[list[float]]
         model=settings.embedding_model,
         input=texts,
         dimensions=settings.embedding_dimension,
+        encoding_format="float",
     )
     items = sorted(response.data, key=lambda item: item.index)
     if len(items) != len(texts) or any(
         item.index != index or len(item.embedding) != settings.embedding_dimension
         for index, item in enumerate(items)
     ):
+        logger.error(
+            "invalid_embedding_response model=%s expected_count=%d expected_dimension=%d "
+            "returned_count=%d indices=%s dimensions=%s",
+            settings.embedding_model,
+            len(texts),
+            settings.embedding_dimension,
+            len(items),
+            [item.index for item in items],
+            [len(item.embedding) for item in items],
+        )
         raise AppError(502, "invalid_embedding_response", "The embedding provider returned invalid vectors.")
     return [item.embedding for item in items]
 
