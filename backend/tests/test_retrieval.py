@@ -1,8 +1,11 @@
 """Tests for RAG retrieval via the chat endpoint."""
 from __future__ import annotations
 
-import pytest
+from types import SimpleNamespace
+from unittest.mock import Mock
 
+from app.services.chunking import chunk_text
+from app.services.pgvector_store import search_bm25_pgvector
 from app.services.query_service import query_workspace
 
 
@@ -10,16 +13,6 @@ def _make_workspace(client, org_id: str) -> str:
     r = client.post("/workspaces", json={"name": "ret-ws", "organization_id": org_id})
     assert r.status_code == 201, r.text
     return r.json()["id"]
-
-
-def _upload_doc(client, ws_id: str) -> None:
-    content = b"Lexara is a RAG SaaS platform that helps teams search documents. " * 10
-    r = client.post(
-        "/documents/upload",
-        data={"workspace_id": ws_id},
-        files={"file": ("lexara.txt", content, "text/plain")},
-    )
-    assert r.status_code == 201, r.text
 
 
 def test_query_empty_workspace_returns_no_error(client, mock_user):
@@ -63,3 +56,27 @@ def test_query_workspace_signature_without_vector_store(client, db, mock_runtime
         top_k=3,
     )
     assert isinstance(result, list)
+
+
+def test_long_unpunctuated_text_stays_within_chunk_limit():
+    text = "한글" * 1000
+    chunks = chunk_text(text, chunk_size=500, overlap=100)
+
+    assert all(len(chunk) <= 500 for chunk in chunks)
+    assert chunks[0] + "".join(chunk[100:] for chunk in chunks[1:]) == text
+
+
+def test_hybrid_search_ignores_zero_score_keyword_matches():
+    unrelated = {"chunk_id": "unrelated", "text": "Office hours."}
+    semantic = {"chunk_id": "semantic", "text": "Expense records."}
+    lexical = {"chunk_id": "lexical", "text": "Keep the receipt."}
+    db = Mock()
+    db.execute.side_effect = [
+        Mock(fetchall=lambda: [SimpleNamespace(_mapping=row) for row in (unrelated, semantic, lexical)]),
+        Mock(fetchall=lambda: [SimpleNamespace(_mapping={**semantic, "score": 0.8})]),
+    ]
+
+    results = search_bm25_pgvector(db, "workspace", "Receipt?", [1.0], top_k=3)
+
+    assert {row["chunk_id"] for row in results} == {"semantic", "lexical"}
+    assert next(row["score"] for row in results if row["chunk_id"] == "semantic") == 0.8

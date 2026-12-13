@@ -263,6 +263,7 @@ def delete_document(
     db.query(DocumentChunk).filter(DocumentChunk.document_id == document_id).delete()
     db.delete(doc)
     db.commit()
+    get_retrieval_cache().clear()
 
 
 @router.get("/{document_id}/download")
@@ -412,6 +413,8 @@ def _ingest_document_background(
             raise ValueError("No chunks were generated from the document text.")
 
         embeddings = embed_texts(chunks, settings)
+        if len(embeddings) != len(chunks):
+            raise ValueError("The embedding provider returned an incomplete batch.")
         chunk_records = document_crud.create_chunks(
             db,
             document_id=document_id,
@@ -419,13 +422,12 @@ def _ingest_document_background(
             embeddings=embeddings,
         )
 
-        for chunk_record, chunk_text in zip(chunk_records, chunks):
+        for chunk_record, embedding in zip(chunk_records, embeddings):
             store_chunk_embedding(
                 db=db,
                 chunk_id=chunk_record.id,
-                chunk_text=chunk_text,
+                embedding=embedding,
                 metadata={"workspace_id": str(document.workspace_id)},
-                settings=settings,
             )
 
         document_crud.mark_document_processed(db, document_id, len(chunk_records))
@@ -461,6 +463,7 @@ def _ingest_document_background(
     except Exception as exc:
         db.rollback()
         if _attempt < max_attempts:
+            db.close()
             import time
             wait = 2 ** _attempt  # 2s, 4s back-off
             logger.warning(
@@ -474,6 +477,7 @@ def _ingest_document_background(
                 workspace_id=workspace_id,
                 raw_text=raw_text,
                 settings=settings,
+                user_plan=user_plan,
                 _attempt=_attempt + 1,
             )
         else:
@@ -483,10 +487,9 @@ def _ingest_document_background(
             )
             # Persist failure status so callers can poll the status endpoint
             try:
-                fail_db = SessionLocal()
-                document_crud.mark_document_failed(fail_db, document_id, str(exc))
-                fail_db.commit()
-                fail_db.close()
+                with SessionLocal() as fail_db:
+                    document_crud.mark_document_failed(fail_db, document_id, str(exc))
+                    fail_db.commit()
             except Exception:
                 logger.exception("Failed to persist FAILED status for doc %s", document_id)
     finally:

@@ -116,7 +116,6 @@ export default function ChatMessage({ role, content, sources, mode, isStreaming,
       { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }
     );
   // run only on mount
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const isUser = role === 'user';
   const hasRealSources = sources && sources.length > 0;

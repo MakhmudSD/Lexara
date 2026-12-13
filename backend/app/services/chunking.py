@@ -38,24 +38,39 @@ def chunk_text(
 
     for sentence in sentences:
         sentence_len = len(sentence)
-        if current and current_len + sentence_len > chunk_size:
+        if sentence_len > chunk_size:
+            if current:
+                chunks.append(" ".join(current))
+                current = []
+                current_len = 0
+            step = chunk_size - overlap
+            for start in range(0, sentence_len, step):
+                end = start + chunk_size
+                chunks.append(sentence[start:end])
+                if end >= sentence_len:
+                    break
+            continue
+
+        if current and current_len + 1 + sentence_len > chunk_size:
             chunks.append(" ".join(current))
 
             overlap_sentences: list[str] = []
             overlap_len = 0
             for current_sentence in reversed(current):
                 current_sentence_len = len(current_sentence)
-                if overlap_len + current_sentence_len <= overlap:
+                separator = int(bool(overlap_sentences))
+                next_len = overlap_len + separator + current_sentence_len
+                if next_len <= overlap and next_len + 1 + sentence_len <= chunk_size:
                     overlap_sentences.insert(0, current_sentence)
-                    overlap_len += current_sentence_len
+                    overlap_len = next_len
                 else:
                     break
 
             current = overlap_sentences
             current_len = overlap_len
 
+        current_len += sentence_len + int(bool(current))
         current.append(sentence)
-        current_len += sentence_len
 
     if current:
         chunks.append(" ".join(current))

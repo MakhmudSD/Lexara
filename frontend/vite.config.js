@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react';
 const sentryPackageExists = existsSync(resolve('node_modules/@sentry/react'));
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react({ babel: { plugins: ['babel-plugin-react-compiler'] } })],
   resolve: {
     alias: sentryPackageExists ? {} : {
       '@sentry/react': resolve('src/vendor/sentry-react-stub.js'),

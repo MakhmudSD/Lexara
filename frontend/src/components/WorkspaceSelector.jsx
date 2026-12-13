@@ -1,10 +1,11 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import client from '../api/client';
-import { createWorkspaceInvite, deleteWorkspace, listWorkspaces, quickCreateWorkspace, updateWorkspaceName } from '../api/workspace';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { createWorkspaceInvite, deleteWorkspace, listWorkspaces, quickCreateWorkspace } from '../api/workspace';
 import { useTranslation } from '../i18n/useTranslation';
 import '../styles/WorkspaceSelector.css';
 
-const NAME_RE = /^[^\x00-\x1F\x7F<>:"\/\\|?*]{1,40}$/;
+// Workspace names cannot contain control characters.
+// eslint-disable-next-line no-control-regex
+const NAME_RE = /^[^\x00-\x1F\x7F<>:"/\\|?*]{1,40}$/;
 
 function WorkspaceSelector({
   workspaceId,
@@ -16,12 +17,11 @@ function WorkspaceSelector({
 }, ref) {
   const { t } = useTranslation();
   const [workspaces, setWorkspaces] = useState([]);
-  const [loadingWorkspaces, setLoadingWorkspaces] = useState(false);
-  const [docCounts, setDocCounts] = useState({});
+  const [loadingWorkspaces, setLoadingWorkspaces] = useState(true);
   const [nameInput, setNameInput] = useState(workspaceName || '');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
-  const [, setSaveStatus] = useState('');
+  const [workspaceError, setWorkspaceError] = useState('');
   const [menuOpenId, setMenuOpenId] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const createInputRef = useRef(null);
@@ -38,23 +38,7 @@ function WorkspaceSelector({
     return () => document.removeEventListener('mousedown', handle);
   }, [menuOpenId]);
 
-  const fetchDocCounts = async (workspaceList) => {
-    const counts = {};
-    await Promise.all(
-      workspaceList.map(async (ws) => {
-        try {
-          const res = await client.get(`/documents?workspace_id=${ws.id}&limit=1`);
-          counts[ws.id] = res.data?.total ?? res.data?.length ?? 0;
-        } catch {
-          counts[ws.id] = null;
-        }
-      })
-    );
-    setDocCounts(counts);
-  };
-
-  const loadWorkspaces = async () => {
-    setLoadingWorkspaces(true);
+  const loadWorkspaces = useCallback(async () => {
     try {
       const response = await listWorkspaces();
       const items = Array.isArray(response)
@@ -65,57 +49,29 @@ function WorkspaceSelector({
             ? response.data
             : [];
       setWorkspaces(items);
-      fetchDocCounts(items);
-    } catch {
+      setWorkspaceError('');
+    } catch (err) {
       setWorkspaces([]);
+      setWorkspaceError(err.message || t('connection_error'));
     } finally {
       setLoadingWorkspaces(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
-    loadWorkspaces();
-  }, []);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) loadWorkspaces();
+    });
+    return () => { cancelled = true; };
+  }, [loadWorkspaces]);
 
-  useImperativeHandle(ref, () => ({
-    retryWorkspaceCreation: handleGenerate,
-  }));
-
-  const shortWorkspaceId = workspaceId ? `${workspaceId.slice(0, 8)}…` : '';
   const normalizedName = nameInput.trim();
-  const nameError = (() => {
-    if (!normalizedName) return null;
-    if (nameInput.trim().length < 2) return t('name_too_short');
-    if (nameInput.trim().length > 40) return t('name_too_long');
-    if (!NAME_RE.test(nameInput.trim())) return t('name_invalid_chars');
-    return null;
-  })();
-
-  const persistName = async () => {
-    const normalized = normalizedName;
-    if (!workspaceId) return;
-    if (!normalized) return;
-    if (nameError) {
-      setSaveStatus(`✗ ${nameError}`);
-      return;
-    }
-
-    try {
-      const workspace = await updateWorkspaceName(workspaceId, normalized);
-      setNameInput(workspace.name);
-      onWorkspaceNameChange(workspace.name);
-      localStorage.setItem('workspaceName', workspace.name);
-      setSaveStatus(t('workspace_saved'));
-    } catch (err) {
-      const msg = err.response?.data?.error?.message || t('workspace_save_failed');
-      setSaveStatus(`✗ ${t('workspace_save_failed')}: ${msg}`);
-    }
-  };
 
   const handleSelectWorkspace = (workspace) => {
     if (!workspace?.id) return;
     setCreateError('');
-    setSaveStatus('');
+    setWorkspaceError('');
     setMenuOpenId(null);
     onWorkspaceChange(workspace.id);
     onWorkspaceNameChange(workspace.name || '');
@@ -134,9 +90,10 @@ function WorkspaceSelector({
         localStorage.removeItem('workspaceName');
         setNameInput('');
       }
+      setLoadingWorkspaces(true);
       await loadWorkspaces();
     } catch (err) {
-      setSaveStatus(`✗ ${err.response?.data?.error?.message || t('workspace_delete_failed')}`);
+      setWorkspaceError(err.response?.data?.error?.message || t('workspace_delete_failed'));
     }
   };
 
@@ -155,7 +112,7 @@ function WorkspaceSelector({
     }
     setCreating(true);
     setCreateError('');
-    setSaveStatus('');
+    setWorkspaceError('');
     try {
       const workspace = await quickCreateWorkspace(normalizedName);
       setCreateError('');
@@ -166,8 +123,8 @@ function WorkspaceSelector({
       onWorkspaceNameChange(workspace.name);
       localStorage.setItem('workspaceId', workspace.id);
       localStorage.setItem('workspaceName', workspace.name);
+      setLoadingWorkspaces(true);
       await loadWorkspaces();
-      setSaveStatus(t('workspace_saved'));
     } catch (err) {
       setCreateError(err.response?.data?.error?.message || t('project_create_failed'));
       onConnectionError?.();
@@ -176,9 +133,14 @@ function WorkspaceSelector({
     }
   };
 
+  useImperativeHandle(ref, () => ({
+    retryWorkspaceCreation: handleGenerate,
+  }));
+
   return (
     <div className="workspace-selector">
       <div className="sidebar-section-label">{t('workspace') || 'Loyiha'}</div>
+      {workspaceError && <div className="ws-create-error" role="alert">{workspaceError}</div>}
       <div className="workspace-list">
         {loadingWorkspaces && <div className="ws-loading">{t('loading') || '…'}</div>}
         {!loadingWorkspaces && workspaces.length === 0 && (
@@ -196,11 +158,6 @@ function WorkspaceSelector({
             >
               {ws.name}
             </button>
-            <span className={`ws-doc-count ${ws.id === workspaceId ? 'active' : ''}`}>
-              {docCounts[ws.id] != null
-                ? docCounts[ws.id] > 0 ? docCounts[ws.id] : '—'
-                : ''}
-            </span>
             <div className="ws-menu-wrap">
               <button
                 className="ws-menu-btn"

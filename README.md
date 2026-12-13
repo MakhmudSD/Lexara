@@ -1,206 +1,73 @@
-# Lexara — RAG SaaS Platform
+# Lexara
 
-A production-grade Retrieval-Augmented Generation platform. Upload documents, ask questions in plain English, get answers with source citations. Built for teams that live in document-heavy workflows.
+Lexara is a multilingual document Q&A and research app. Upload a PDF, DOCX, or TXT file, ask a question, and open the source references alongside the answer.
 
-🔗 **Live:** [lexara-top.vercel.app](https://lexara-top.vercel.app)
-📦 **Code:** [github.com/MakhmudSD/RAG-project](https://github.com/MakhmudSD/RAG-project)
+**[Open the live app](https://lexara-top.vercel.app)** · **[Backend guide](backend/README.md)**
 
----
+The landing page includes a sample cited conversation you can read without an account. Sign up to try document chat in your own workspace. The API runs on Render’s free tier, so the first request after inactivity can take about a minute.
 
-## Tech Stack
+## Try document Q&A
 
-**Backend**
-- FastAPI + Uvicorn
-- PostgreSQL + SQLAlchemy + Alembic migrations
-- FAISS vector store (persisted to disk)
-- OpenAI `gpt-4o-mini` + `text-embedding-3-small`
-- JWT authentication (python-jose + passlib/bcrypt)
-- Multi-tenant: Organizations → Members → Workspaces → Documents
+1. Save this sample as `travel-policy.txt` and upload it to your workspace.
 
-**Frontend**
-- React 19 + Vite
-- Axios
-- Three.js (3D landing page background)
-- Responsive, mobile-friendly
+   > Travel policy, section 2. Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25.
 
----
+2. Wait until the document is ready, then ask “When is my travel-expense claim due, and when do I need a receipt?”
+3. Check the answer for the 30-day deadline and $25 receipt threshold. Open **References** to see which file Lexara retrieved.
+4. Ask a question the file cannot answer, such as “What is the daily hotel allowance?” A grounded answer should say the document does not provide that information.
 
-## Features
+## How retrieval works
 
-- **JWT authentication** — register, login, token-based session
-- **Multi-workspace** — each workspace has isolated document storage and vector index
-- **Tenant-scoped access** — all routes enforce org membership; document and chat endpoints require a valid token
-- **Document ingestion** — PDF, DOCX, TXT up to 10MB; chunked, embedded, and indexed on upload. Processing time scales with document size and current system load.
-- **Semantic search** — FAISS similarity search over per-workspace vector indexes
-- **RAG chat** — retrieved chunks injected as context into `gpt-4o-mini`; sources returned with every answer
-- **Admin dashboard** — request logs, latency tracking, document inventory, retrieval history, system health
-- **Observability** — request middleware traces every API call with timing, status, and workspace context
-- **Billing + support routes** — Stripe webhook integration, support ticket flow
+1. FastAPI accepts a file up to 10 MB and queues background indexing. The worker extracts passages, batches embedding requests, and writes the chunks and vectors to PostgreSQL.
+2. For each question, Lexara checks workspace access, embeds the question, and combines pgvector cosine search with BM25 keyword ranking using reciprocal rank fusion. A cross-encoder reranker can be enabled through configuration.
+3. The model receives the selected document excerpts and recent conversation history. The streaming chat endpoint returns both the answer and the retrieved sources.
 
----
+The app also includes legal corpus search, web-assisted research with Tavily, an admin dashboard, and Paddle billing integration. Legal corpus search requires indexed legal documents. Web-assisted research requires a Tavily API key.
 
-## Quick Start
+## Run locally
 
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- PostgreSQL
-
-### Backend
+Prerequisites are Python 3.11, Node.js 24, and PostgreSQL with the pgvector extension available.
 
 ```bash
 cd backend
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-
-# Copy and fill in your environment variables
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 cp .env.example .env
-
-# Run migrations
-alembic upgrade head
-
-# Seed a dev user and org (optional)
-python scripts/seed_dev.py
-
-# Start the server
-python main.py
 ```
 
-Backend: `http://localhost:8000`  
-API docs: `http://localhost:8000/docs`
+Fill in `DATABASE_URL`, `OPENAI_API_KEY`, and a generated `JWT_SECRET_KEY` in `backend/.env`. The embedding model must produce the 1536 dimensions used by the database schema.
 
-### Frontend
+```bash
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+In a second terminal, from the repository root:
 
 ```bash
 cd frontend
-npm install
+cp .env.example .env
+npm ci
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`
+Open [the frontend](http://localhost:5173) or [the local API docs](http://localhost:8000/docs).
 
----
+## Verify changes
 
-## Environment Variables
-
-**Backend** (`backend/.env`)
-
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/lexara
-OPENAI_API_KEY=sk-...
-SECRET_KEY=your-secret-key-min-32-chars
-ACCESS_TOKEN_EXPIRE_MINUTES=60
-DEBUG=false
-```
-
-**Frontend** (`frontend/.env`)
-
-```env
-VITE_API_URL=http://localhost:8000
-```
-
----
-
-## Architecture
-
-```
-Browser (React 19 + Vite)
-        ↓ HTTP + JWT
-FastAPI Backend
-  ├── Auth routes       — register / login / me
-  ├── Workspace routes  — CRUD, org-scoped
-  ├── Document routes   — upload, list (auth + workspace access check)
-  ├── Chat routes       — /query, /stream (JWT identity, quota enforced)
-  ├── Admin routes      — logs, requests, documents (admin-only)
-  ├── Billing routes    — Stripe checkout, webhooks
-  └── Support routes    — ticket creation and admin view
-        ↓
-PostgreSQL (users, orgs, workspaces, documents, chunks, audit logs)
-        ↓
-FAISS (per-workspace .index + .mapping.json, persisted to disk)
-```
-
----
-
-## API — Key Endpoints
-
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/auth/register` | — | Create account, returns JWT |
-| POST | `/auth/login` | — | Login, returns JWT |
-| GET | `/auth/me` | ✅ | Current user |
-| POST | `/workspaces` | ✅ | Create workspace |
-| GET | `/workspaces` | ✅ | List org workspaces |
-| POST | `/documents/upload` | ✅ | Upload + embed document |
-| GET | `/documents` | ✅ | List workspace documents |
-| POST | `/chat/query` | ✅ | RAG query (returns answer + sources) |
-| POST | `/chat/stream` | ✅ | Streaming RAG response |
-| GET | `/admin/health` | admin | System health |
-| GET | `/admin/logs` | admin | Request log |
-
----
-
-## Testing
-
-103 tests across 11 test files.
+From `backend/`, activate the virtual environment and run:
 
 ```bash
-cd backend
-source venv/bin/activate
-pytest tests/ -v
+python -m pip install pytest pytest-asyncio
+python -m pytest -q
 ```
 
-Coverage includes: auth routes, auth service, workspace CRUD, workspace routes, workspace name validation, chat quota, document upload, retrieval correctness, workspace auth scoping.
+From `frontend/`:
 
----
-
-## Project Structure
-
+```bash
+npm ci
+npm run lint
+npm test
+npm run build
 ```
-RAG-MVP/
-├── backend/
-│   ├── app/
-│   │   ├── api/routes/      # Admin routes
-│   │   ├── routes/          # Auth, chat, documents, workspaces, billing, support
-│   │   ├── core/            # Config, middleware, auth dependency, runtime
-│   │   ├── db/              # SQLAlchemy models, session, Alembic
-│   │   ├── services/        # Auth, LLM, embedding, chunking, R2 storage
-│   │   ├── schemas/         # Pydantic request/response models
-│   │   ├── crud/            # Database operations
-│   │   └── repositories/    # Repository pattern (User, Document, etc.)
-│   ├── tests/               # 103 passing tests
-│   ├── scripts/             # seed_dev.py
-│   ├── alembic/             # Database migrations
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── pages/           # Landing, Auth, Dashboard, Chat, Admin
-│   │   ├── components/      # Shared UI components
-│   │   └── styles/          # Per-page CSS
-│   └── package.json
-└── README.md
-```
-
----
-
-## Roadmap
-
-- [x] JWT authentication and tenant isolation
-- [x] Multi-workspace with org membership enforcement
-- [x] FAISS vector storage (disk-persisted)
-- [x] RAG chat with source attribution
-- [x] Admin dashboard with observability
-- [x] 103-test backend suite
-- [ ] Async document ingestion (background task + status polling)
-- [ ] Redis caching layer
-- [ ] Rate limiting per workspace
-- [ ] Cost tracking per workspace / user
-- [ ] Export / sharing
-- [ ] Custom model selection
-
----
-
-## License
-
-MIT

@@ -9,12 +9,6 @@ const formatDocName = (filename) =>
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
-const formatLegalWorkspaceName = (name) =>
-  name
-    .replace(/\s*(Database|DB|Workspace)\s*/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
 function splitDocs(documents = []) {
   const dedup = (docs) => {
     const seen = new Set();
@@ -115,7 +109,6 @@ export default function LegalPage({ onAskQuestion, onUpgrade }) {
   const [quota, setQuota] = useState(null);
 
   useEffect(() => {
-    setLoading(true);
     client
       .get('/legal/workspaces')
       .then((res) => {

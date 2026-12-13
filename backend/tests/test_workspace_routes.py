@@ -33,9 +33,10 @@ class TestCreateWorkspace:
 
 
 class TestListWorkspaces:
-    def test_returns_list(self, client):
-        client.post("/workspaces", json={"name": "list-ws-1"})
-        client.post("/workspaces", json={"name": "list-ws-2"})
+    def test_returns_list(self, client, mock_user):
+        mock_user.plan = "pro"
+        assert client.post("/workspaces", json={"name": "list-ws-1"}).status_code == 201
+        assert client.post("/workspaces", json={"name": "list-ws-2"}).status_code == 201
         r = client.get("/workspaces")
         assert r.status_code == 200
         data = r.json()
@@ -45,12 +46,13 @@ class TestListWorkspaces:
         assert "list-ws-1" in names
         assert "list-ws-2" in names
 
-    def test_pagination_params(self, client):
+    def test_pagination_params(self, client, mock_user):
+        mock_user.plan = "pro"
         for i in range(3):
-            client.post("/workspaces", json={"name": f"pag-ws-{i}"})
+            assert client.post("/workspaces", json={"name": f"pag-ws-{i}"}).status_code == 201
         r = client.get("/workspaces?limit=2&skip=0")
         assert r.status_code == 200
-        assert len(r.json()["workspaces"]) <= 2
+        assert len(r.json()["workspaces"]) == 2
 
 
 class TestRenameWorkspace:

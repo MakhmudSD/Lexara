@@ -17,8 +17,8 @@ export default function RegisterPage({ onSuccess, onBackToLogin, onHome }) {
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     if (!fullName.trim()) {
       setError(t('register_name_required') || 'Full name is required');
       return;
@@ -92,7 +92,7 @@ export default function RegisterPage({ onSuccess, onBackToLogin, onHome }) {
               <span className="auth-left-chip-icon">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               </span>
-              {t('register_chip_fast') || 'Indexed within seconds'}
+              {t('register_chip_fast') || 'Background indexing'}
             </div>
           </div>
         </div>
@@ -111,7 +111,7 @@ export default function RegisterPage({ onSuccess, onBackToLogin, onHome }) {
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="auth-field">
               <label className="auth-label" htmlFor="register-name">
-                {t('register_full_name_label') || 'Full name'} <span style={{ fontSize: 11, fontWeight: 400, color: '#a09890' }}>{t('register_optional') || '(optional)'}</span>
+                {t('register_full_name_label') || 'Full name'}
               </label>
               <input
                 id="register-name"

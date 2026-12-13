@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import client from '../api/client';
 import { createCheckout, redeemPromo } from '../api/billing';
 import { useTranslation } from '../i18n/useTranslation';
@@ -56,7 +56,7 @@ const formatDate = (dateStr, language) => {
   });
 };
 
-function SupportTab({ t }) {
+function SupportTab() {
   const [tickets, setTickets] = useState([]);
   const [faq, setFaq] = useState([]);
   const [question, setQuestion] = useState('');
@@ -166,7 +166,7 @@ function SupportTab({ t }) {
 
 export default function MyPage({ onLogout, intendedPlan, onIntendedPlanConsumed }) {
   const { t, lang, setLang, languageOptions } = useTranslation();
-  const [activeTab, setActiveTab] = useState('info');
+  const [selectedTab, setActiveTab] = useState(null);
   const [stats, setStats] = useState({ total_queries: 0, total_tokens: 0, total_cost_usd: 0 });
   const [loading, setLoading] = useState(true);
   const [upgradeLoading, setUpgradeLoading] = useState(null);
@@ -221,14 +221,10 @@ export default function MyPage({ onLogout, intendedPlan, onIntendedPlanConsumed 
   })();
 
   const plan = user.plan || 'free';
+  const activeTab = selectedTab ?? (intendedPlan && plan === 'free' ? 'subscription' : 'info');
   const planLimits = PLAN_LIMITS[plan] || PLAN_LIMITS.free;
   const queriesPct = Math.min(100, Math.round((stats.total_queries / planLimits.queries) * 100));
   const queriesLeft = Math.max(0, planLimits.queries - stats.total_queries);
-
-  const referralCode = user.id
-    ? `LEX-${user.id.toString().replace(/-/g,'').substring(0,6).toUpperCase()}`
-    : 'LEX-XXXXXX';
-  const referralLink = `${window.location.origin}?ref=${referralCode}`;
 
   useEffect(() => {
     client.get('/auth/me')
@@ -255,12 +251,6 @@ export default function MyPage({ onLogout, intendedPlan, onIntendedPlanConsumed 
     };
     document.head.appendChild(script);
   }, []);
-
-  useEffect(() => {
-    if (intendedPlan && plan === 'free') {
-      setActiveTab('subscription');
-    }
-  }, [intendedPlan]);
 
   const handleUpgrade = async (plan) => {
     try {
@@ -583,7 +573,7 @@ export default function MyPage({ onLogout, intendedPlan, onIntendedPlanConsumed 
       )}
 
       {/* TAB: Support / FAQ */}
-      {activeTab === 'support' && <SupportTab t={t} />}
+      {activeTab === 'support' && <SupportTab />}
     </div>
   );
 }

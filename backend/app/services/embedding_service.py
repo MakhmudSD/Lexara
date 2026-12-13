@@ -31,15 +31,18 @@ def _embed_via_openai(texts: list[str], settings: Settings) -> list[list[float]]
         input=texts,
         dimensions=settings.embedding_dimension,
     )
-    return [item.embedding for item in response.data]
+    items = sorted(response.data, key=lambda item: item.index)
+    if len(items) != len(texts) or any(
+        item.index != index or len(item.embedding) != settings.embedding_dimension
+        for index, item in enumerate(items)
+    ):
+        raise AppError(502, "invalid_embedding_response", "The embedding provider returned invalid vectors.")
+    return [item.embedding for item in items]
 
 
-# OpenAI's embeddings endpoint caps a single request at 300k input tokens.
-# No tiktoken dependency here, so this uses a conservative chars-per-token
-# floor (CJK text runs closer to 1-2 chars/token, well under the ~4 chars/
-# token typical for English) to stay under the real limit even for
-# Korean/Japanese-heavy documents, which this app explicitly supports.
-_MAX_BATCH_CHARS = 400_000
+# A batch's UTF-8 byte count bounds its byte-level token count.
+_MAX_BATCH_BYTES = 250_000
+_MAX_BATCH_INPUTS = 100
 
 
 def embed_texts(texts: list[str], settings: Settings) -> list[list[float]]:
@@ -53,30 +56,28 @@ def embed_texts(texts: list[str], settings: Settings) -> list[list[float]]:
     if not texts:
         return []
 
-    batches: list[list[str]] = []
-    current: list[str] = []
-    current_chars = 0
-    for text in texts:
-        text_len = len(text)
-        if current and current_chars + text_len > _MAX_BATCH_CHARS:
-            batches.append(current)
-            current = []
-            current_chars = 0
-        current.append(text)
-        current_chars += text_len
-    if current:
-        batches.append(current)
-
     embeddings: list[list[float]] = []
-    for batch in batches:
-        embeddings.extend(_embed_via_openai(batch, settings))
+    current: list[str] = []
+    current_bytes = 0
+    for text in texts:
+        text_bytes = len(text.encode("utf-8"))
+        if current and (
+            current_bytes + text_bytes > _MAX_BATCH_BYTES or len(current) >= _MAX_BATCH_INPUTS
+        ):
+            embeddings.extend(_embed_via_openai(current, settings))
+            current = []
+            current_bytes = 0
+        current.append(text)
+        current_bytes += text_bytes
+    if current:
+        embeddings.extend(_embed_via_openai(current, settings))
     return embeddings
 
 
 def embed_query(question: str, settings: Settings) -> list[float]:
     """Generate a single embedding for a user question (query-side)."""
     cache = get_embedding_cache()
-    key = f"emb:{settings.embedding_model}:{hashlib.sha256(question.encode()).hexdigest()}"
+    key = f"emb:{settings.embedding_model}:{settings.embedding_dimension}:{hashlib.sha256(question.encode()).hexdigest()}"
     cached = cache.get(key)
     if cached is not None:
         return cached

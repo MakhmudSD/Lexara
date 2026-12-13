@@ -59,6 +59,7 @@ export const streamChat = async (
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
+    let completed = false;
 
     while (true) {
       const { value, done } = await reader.read();
@@ -79,14 +80,24 @@ export const streamChat = async (
         try {
           payload = JSON.parse(dataLine.slice(6));
         } catch {
+          completed = true;
           onError?.({ code: 'parse_error', message: 'Malformed response from server' });
           continue;
         }
         if (payload.type === 'sources') onSources?.(payload.data);
         if (payload.type === 'delta') onDelta?.(payload.data);
-        if (payload.type === 'done') onDone?.(payload.data);
-        if (payload.type === 'error') onError?.(payload.data);
+        if (payload.type === 'done') {
+          completed = true;
+          onDone?.(payload.data);
+        }
+        if (payload.type === 'error') {
+          completed = true;
+          onError?.(payload.data);
+        }
       }
+    }
+    if (!completed) {
+      onError?.({ code: 'stream_interrupted', message: 'The answer was interrupted. Please try again.' });
     }
   } catch (error) {
     onError?.({ code: 'network_error', message: error.message || 'Streaming request failed' });

@@ -56,12 +56,12 @@ function makeSSEStream(events) {
 
 describe('streamChat — SSE parsing', () => {
   beforeEach(() => {
-    global.fetch = vi.fn();
+    globalThis.fetch = vi.fn();
   });
 
   it('dispatches sources, delta, and done events', async () => {
     const sources = [{ document_id: 'd-1', score: 0.9 }];
-    global.fetch.mockResolvedValue({
+    globalThis.fetch.mockResolvedValue({
       ok: true,
       body: makeSSEStream([
         { type: 'sources', data: sources },
@@ -86,7 +86,7 @@ describe('streamChat — SSE parsing', () => {
   });
 
   it('calls onError when response is not ok', async () => {
-    global.fetch.mockResolvedValue({
+    globalThis.fetch.mockResolvedValue({
       ok: false,
       body: null,
       text: async () => 'Service unavailable',
@@ -94,11 +94,14 @@ describe('streamChat — SSE parsing', () => {
 
     const onError = vi.fn();
     await streamChat('ws-1', 'Q?', [], vi.fn(), vi.fn(), vi.fn(), onError);
-    expect(onError).toHaveBeenCalledWith('Service unavailable');
+    expect(onError).toHaveBeenCalledWith({
+      code: 'request_failed',
+      message: 'Service unavailable',
+    });
   });
 
   it('calls onError on SSE error event', async () => {
-    global.fetch.mockResolvedValue({
+    globalThis.fetch.mockResolvedValue({
       ok: true,
       body: makeSSEStream([{ type: 'error', data: 'quota_exceeded' }]),
     });
@@ -109,18 +112,32 @@ describe('streamChat — SSE parsing', () => {
   });
 
   it('limits history to last 12 turns', async () => {
-    global.fetch.mockResolvedValue({ ok: true, body: makeSSEStream([]) });
+    globalThis.fetch.mockResolvedValue({ ok: true, body: makeSSEStream([]) });
     const history = Array.from({ length: 20 }, (_, i) => ({ role: 'user', content: `q${i}` }));
     await streamChat('ws-1', 'Q?', history, vi.fn(), vi.fn(), vi.fn(), vi.fn());
-    const body = JSON.parse(global.fetch.mock.calls[0][1].body);
+    const body = JSON.parse(globalThis.fetch.mock.calls[0][1].body);
     expect(body.history).toHaveLength(12);
+  });
+
+  it('reports a stream that closes before sending a terminal event', async () => {
+    globalThis.fetch.mockResolvedValue({
+      ok: true,
+      body: makeSSEStream([{ type: 'delta', data: 'Partial answer' }]),
+    });
+
+    const onDone = vi.fn();
+    const onError = vi.fn();
+    await streamChat('ws-1', 'Q?', [], vi.fn(), vi.fn(), onDone, onError);
+
+    expect(onDone).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'stream_interrupted' }));
   });
 
   it('attaches Authorization header when token in localStorage', async () => {
     localStorage.setItem('access_token', 'stream-tok');
-    global.fetch.mockResolvedValue({ ok: true, body: makeSSEStream([]) });
+    globalThis.fetch.mockResolvedValue({ ok: true, body: makeSSEStream([]) });
     await streamChat('ws-1', 'Q?', [], vi.fn(), vi.fn(), vi.fn(), vi.fn());
-    const headers = global.fetch.mock.calls[0][1].headers;
+    const headers = globalThis.fetch.mock.calls[0][1].headers;
     expect(headers.Authorization).toBe('Bearer stream-tok');
   });
 });

@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import json
+import re
 from uuid import UUID
 
 from sqlalchemy import text as sql_text
 from sqlalchemy.orm import Session
-
-from app.core.config import Settings
-from app.services.embedding_service import embed_query
 
 
 def _vector_literal(values: list[float]) -> str:
@@ -20,12 +18,10 @@ def _vector_literal(values: list[float]) -> str:
 def store_chunk_embedding(
     db: Session,
     chunk_id: UUID,
-    chunk_text: str,
+    embedding: list[float],
     metadata: dict,
-    settings: Settings,
 ) -> None:
-    """Embed a chunk and persist it to the pgvector column."""
-    embedding = embed_query(chunk_text, settings)
+    """Store an existing embedding in the caller's transaction."""
     db.execute(
         sql_text(
             """
@@ -41,7 +37,6 @@ def store_chunk_embedding(
             "chunk_id": str(chunk_id),
         },
     )
-    db.commit()
 
 
 def search_pgvector(
@@ -65,6 +60,8 @@ def search_pgvector(
             FROM document_chunks dc
             JOIN documents d ON dc.document_id = d.id
             WHERE d.workspace_id = :workspace_id
+              AND d.is_active IS TRUE
+              AND d.is_processed IS TRUE
               AND dc.pgvector_embedding IS NOT NULL
             ORDER BY dc.pgvector_embedding <=> CAST(:embedding AS vector)
             LIMIT :limit
@@ -87,7 +84,7 @@ def search_bm25_pgvector(
     top_k: int,
 ) -> list[dict]:
     """Hybrid BM25 + semantic retrieval with Reciprocal Rank Fusion."""
-    from rank_bm25 import BM25Okapi
+    from rank_bm25 import BM25Plus
 
     all_rows = db.execute(
         sql_text(
@@ -102,6 +99,8 @@ def search_bm25_pgvector(
             FROM document_chunks dc
             JOIN documents d ON dc.document_id = d.id
             WHERE d.workspace_id = :workspace_id
+              AND d.is_active IS TRUE
+              AND d.is_processed IS TRUE
               AND dc.pgvector_embedding IS NOT NULL
             """
         ),
@@ -113,10 +112,14 @@ def search_bm25_pgvector(
 
     all_dicts = [dict(row._mapping) for row in all_rows]
 
-    tokenized = [row["text"].lower().split() for row in all_dicts]
-    bm25 = BM25Okapi(tokenized)
-    bm25_scores = bm25.get_scores(query.lower().split())
-    bm25_ranked = sorted(range(len(all_dicts)), key=lambda i: bm25_scores[i], reverse=True)
+    tokenized = [re.findall(r"\w+", row["text"].casefold()) for row in all_dicts]
+    bm25_ranked = []
+    if any(tokenized):
+        bm25_scores = BM25Plus(tokenized, delta=0).get_scores(re.findall(r"\w+", query.casefold()))
+        bm25_ranked = sorted(
+            (i for i, score in enumerate(bm25_scores) if score > 0),
+            key=lambda i: (-bm25_scores[i], str(all_dicts[i]["chunk_id"])),
+        )[:top_k * 4]
     bm25_rank = {all_dicts[i]["chunk_id"]: rank for rank, i in enumerate(bm25_ranked)}
 
     semantic_rows = search_pgvector(db, workspace_id, query_embedding, top_k)
@@ -137,7 +140,7 @@ def search_bm25_pgvector(
     for row in semantic_rows:
         lookup[row["chunk_id"]] = row
 
-    top_ids = sorted(rrf_scores, key=rrf_scores.get, reverse=True)[:top_k]
+    top_ids = sorted(rrf_scores, key=lambda cid: (-rrf_scores[cid], str(cid)))[:top_k]
     results: list[dict] = []
     for cid in top_ids:
         row = lookup.get(cid)

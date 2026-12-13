@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation as useI18nTranslation } from 'react-i18next';
 import './i18n';
 import { languageOptions } from './translations';
@@ -59,10 +59,10 @@ export function useTranslation() {
     window.dispatchEvent(new Event('app:lang-change'));
   };
 
-  const t = (key) => {
+  const t = useCallback((key) => {
     const result = i18nT(key, { defaultValue: '' });
     return result || key;
-  };
+  }, [i18nT]);
 
   const currentLanguage = languageOptions.find((option) => option.code === lang) ?? languageOptions[0];
 

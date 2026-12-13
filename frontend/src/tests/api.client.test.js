@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import axios from 'axios';
 
 // Re-import client fresh for each suite so interceptors are re-registered
 let client;

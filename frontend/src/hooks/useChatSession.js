@@ -43,7 +43,6 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
     Object.keys(localStorage)
       .filter(k => k.startsWith('lexara_sessions_') && !k.startsWith(`lexara_sessions_${uid}_`))
       .forEach(k => localStorage.removeItem(k));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const normalizeMessages = useCallback((entries, fallbackTimestamp) => (
@@ -97,6 +96,8 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
     });
     setActiveSessionId(newSession.id);
     setMessages([]);
+    setHistory([]);
+    setError('');
     setSidebarOpen(false);
   }, [t, workspaceId, _userId, jurisdiction]);
 
@@ -110,6 +111,8 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
       } else {
         setActiveSessionId(null);
         setMessages([]);
+        setHistory([]);
+        setError('');
       }
     }
     setSidebarOpen(false);
@@ -124,32 +127,37 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
 
   // Load and optionally prune sessions when workspaceId / jurisdiction changes
   useEffect(() => {
-    const key = buildStorageKey(_userId, workspaceId, jurisdiction);
-    const raw = localStorage.getItem(key);
-    let parsed = [];
-    if (raw) {
-      try { parsed = JSON.parse(raw); } catch { /* ignore */ }
-    }
-    let list = Array.isArray(parsed) ? parsed : [];
-    if (pruneSessions) {
-      const pruned = pruneSessions(list);
-      if (pruned.length !== list.length) {
-        localStorage.setItem(key, JSON.stringify(pruned));
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const key = buildStorageKey(_userId, workspaceId, jurisdiction);
+      const raw = localStorage.getItem(key);
+      let parsed = [];
+      if (raw) {
+        try { parsed = JSON.parse(raw); } catch { /* ignore */ }
       }
-      list = pruned;
-    }
-    setSessions(list);
-    if (list.length > 0) {
-      setActiveSessionId(list[0].id);
-      const normalized = normalizeMessages(list[0].messages || [], new Date(list[0].createdAt || Date.now()).getTime());
-      setMessages(normalized);
-      setHistory(normalized.filter((e) => e.role === 'user' || e.role === 'assistant').slice(-HISTORY_LIMIT));
-    } else {
-      setActiveSessionId(null);
-      setMessages([]);
-      setHistory([]);
-    }
-  }, [normalizeMessages, workspaceId, jurisdiction]); // eslint-disable-line react-hooks/exhaustive-deps
+      let list = Array.isArray(parsed) ? parsed : [];
+      if (pruneSessions) {
+        const pruned = pruneSessions(list);
+        if (pruned.length !== list.length) {
+          localStorage.setItem(key, JSON.stringify(pruned));
+        }
+        list = pruned;
+      }
+      setSessions(list);
+      if (list.length > 0) {
+        setActiveSessionId(list[0].id);
+        const normalized = normalizeMessages(list[0].messages || [], new Date(list[0].createdAt || Date.now()).getTime());
+        setMessages(normalized);
+        setHistory(normalized.filter((e) => e.role === 'user' || e.role === 'assistant').slice(-HISTORY_LIMIT));
+      } else {
+        setActiveSessionId(null);
+        setMessages([]);
+        setHistory([]);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [_userId, jurisdiction, normalizeMessages, pruneSessions, workspaceId]);
 
   // Scroll to latest message
   useEffect(() => {
