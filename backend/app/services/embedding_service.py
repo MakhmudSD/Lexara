@@ -34,9 +34,14 @@ def _embed_via_openai(texts: list[str], settings: Settings) -> list[list[float]]
         dimensions=settings.embedding_dimension,
         encoding_format="float",
     )
-    items = sorted(response.data, key=lambda item: item.index)
+    items = response.data
+    if len(texts) > 1 and len(items) == len(texts) and any(item.index is None for item in items):
+        # A provider without indices cannot identify reordered batch results.
+        return [_embed_via_openai([text], settings)[0] for text in texts]
+    items = sorted(items, key=lambda item: item.index if item.index is not None else -1)
     if len(items) != len(texts) or any(
-        item.index != index or len(item.embedding) != settings.embedding_dimension
+        (item.index is not None and item.index != index)
+        or len(item.embedding) != settings.embedding_dimension
         for index, item in enumerate(items)
     ):
         logger.error(
