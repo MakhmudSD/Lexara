@@ -30,6 +30,8 @@ export default function ChatPage({ workspaceId, workspaceName, onChangeWorkspace
   const _planExpired = _authUser.plan_expires_at && new Date(_authUser.plan_expires_at) < new Date();
   const effectivePlan = _planExpired ? 'free' : _plan.toLowerCase();
 
+  const pruneSessions = useCallback((list) => pruneExpiredSessions(list, effectivePlan), [effectivePlan]);
+
   const {
     messages, setMessages,
     sessions,
@@ -47,7 +49,7 @@ export default function ChatPage({ workspaceId, workspaceName, onChangeWorkspace
   } = useChatSession({
     workspaceId,
     t,
-    pruneSessions: (list) => pruneExpiredSessions(list, effectivePlan),
+    pruneSessions,
   });
 
   const [connectionError, setConnectionError] = useState(false);
@@ -91,10 +93,11 @@ export default function ChatPage({ workspaceId, workspaceName, onChangeWorkspace
     } catch (err) {
       setError(err.message || 'Export failed');
     }
-  }, [activeSessionId]);
+  }, [activeSessionId, setError]);
 
   // Clear any in-flight polling timeout and mark unmounted
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
       if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
@@ -207,7 +210,7 @@ export default function ChatPage({ workspaceId, workspaceName, onChangeWorkspace
 
         // Still processing — schedule the next poll
         pollTimeoutRef.current = setTimeout(poll, POLL_INTERVAL_MS);
-      } catch (err) {
+      } catch {
         // Network/auth error during polling — keep trying until timeout
         pollTimeoutRef.current = setTimeout(poll, POLL_INTERVAL_MS);
       }
@@ -215,7 +218,7 @@ export default function ChatPage({ workspaceId, workspaceName, onChangeWorkspace
 
     // Kick off the first poll
     pollTimeoutRef.current = setTimeout(poll, POLL_INTERVAL_MS);
-  }, [workspaceId, hasWorkspaceName, t, setUploadedDocs]);
+  }, [workspaceId, hasWorkspaceName, t, setMessages]);
 
   const handleDeleteDocument = useCallback(async (docId) => {
     try {
@@ -230,7 +233,7 @@ export default function ChatPage({ workspaceId, workspaceName, onChangeWorkspace
     } finally {
       setConfirmDeleteId(null);
     }
-  }, []);
+  }, [setMessages, uploadedDocs]);
 
   const canSend = input.trim() && !isLoading && !!workspaceId && hasWorkspaceName;
   const isEmpty = messages.length === 0 && !isLoading;

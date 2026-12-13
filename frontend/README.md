@@ -13,6 +13,7 @@ npm run dev
 Open [http://localhost:5173](http://localhost:5173). Set `VITE_API_URL` in `.env` if your API runs at a different address.
 
 ```bash
+npm run lint
 npm test
 npm run build
 ```

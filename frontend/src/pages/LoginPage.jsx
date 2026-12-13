@@ -50,7 +50,11 @@ export default function LoginPage({ onLogin, onRegister, onHome }) {
         created_at: data.created_at,
       });
     } catch (err) {
-      setLoginError(t('login_error_credentials') || 'Invalid email or password. Please try again.');
+      if (!err.response || err.status >= 500) {
+        setLoginError(t('connection_error'));
+      } else {
+        setLoginError(t('login_error_credentials') || 'Invalid email or password. Please try again.');
+      }
     } finally {
       setLoading(false);
     }

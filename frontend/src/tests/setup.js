@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom';
+import { beforeEach, vi } from 'vitest';
 
 // matchMedia stub (jsdom doesn't implement it)
 Object.defineProperty(window, 'matchMedia', {

@@ -67,6 +67,7 @@ From `frontend/`:
 
 ```bash
 npm ci
+npm run lint
 npm test
 npm run build
 ```

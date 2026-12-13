@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import client, { API_BASE_URL } from '../api/client';
+import { API_BASE_URL } from '../api/client';
 import { useTranslation } from '../i18n/useTranslation';
 import WorkspaceSelector from '../components/WorkspaceSelector';
 import { uploadDocument, getDocumentStatus } from '../api/upload';
@@ -52,7 +52,7 @@ function getVerdict(reflection = '') {
   return null;
 }
 
-export default function ResearchPage({ workspaceId, workspaceName, onBack, onChangeWorkspace, onWorkspaceNameChange }) {
+export default function ResearchPage({ workspaceId, workspaceName, onChangeWorkspace, onWorkspaceNameChange }) {
   const { t } = useTranslation();
   const workspaceSelectorRef = useRef(null);
   const fileInputRef = useRef(null);

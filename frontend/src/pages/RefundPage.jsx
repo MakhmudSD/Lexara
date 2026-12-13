@@ -1,7 +1,4 @@
-import { useTranslation } from '../i18n/useTranslation';
-
 export default function RefundPage({ onHome }) {
-  const { t } = useTranslation();
   return (
     <div style={{ maxWidth: 680, margin: '60px auto', padding: '0 24px', fontFamily: 'Inter, system-ui, sans-serif', color: '#1a1814' }}>
       <button onClick={onHome} style={{ background: 'none', border: 'none', color: '#2356d8', cursor: 'pointer', marginBottom: 24, fontSize: 13 }}>← Back</button>

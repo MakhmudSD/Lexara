@@ -397,7 +397,6 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
       ctx.revert();
       if (el) el.innerHTML = original;
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── GSAP: feature cards ScrollTrigger stagger ──────────────────────────────
@@ -420,7 +419,6 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
       });
     });
     return () => ctx.revert();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── GSAP: stats strip count-up stagger ────────────────────────────────────
@@ -443,7 +441,6 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
       });
     });
     return () => ctx.revert();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── GSAP: pricing cards fan-in with 3D depth ──────────────────────────────
@@ -468,7 +465,6 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
       });
     });
     return () => ctx.revert();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── GSAP: FAQ items cascade in ────────────────────────────────────────────
@@ -491,7 +487,6 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
       });
     });
     return () => ctx.revert();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const scrollToSection = (event, id) => {

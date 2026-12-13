@@ -153,7 +153,6 @@ function HealthPanel({ data }) {
       { opacity: 0, y: 20 },
       { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', stagger: 0.05 }
     );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
   if (!data) return null;
@@ -294,40 +293,6 @@ function RequestsPanel({ data, t }) {
               </td>
               <td className="td-mono">{request.duration_ms != null ? `${Math.round(request.duration_ms)}ms` : request.latency_ms != null ? `${Math.round(request.latency_ms)}ms` : '—'}</td>
               <td className="td-mono">{formatTime(request.timestamp)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function LogsPanel({ data, t }) {
-  if (!data?.length) return <div className="admin-empty">{t('admin_no_logs') || 'no logs yet'}</div>;
-  return (
-    <div className="admin-table-wrap">
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>{t('admin_time')}</th>
-            <th>{t('admin_level') || 'Level'}</th>
-            <th>{t('admin_stage') || 'Stage'}</th>
-            <th>{t('admin_message')}</th>
-            <th>{t('admin_request')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((log, index) => (
-            <tr key={index}>
-              <td className="td-mono">{formatTime(log.timestamp)}</td>
-              <td>
-                <span className={`badge ${log.level === 'ERROR' ? 'badge-err' : log.level === 'WARNING' ? 'badge-warn' : 'badge-ok'}`}>
-                  {log.level}
-                </span>
-              </td>
-              <td className="td-mono">{log.stage}</td>
-              <td className="td-primary">{log.message}</td>
-              <td className="td-mono">{shortId(log.request_id)}</td>
             </tr>
           ))}
         </tbody>
@@ -701,7 +666,7 @@ export default function AdminPage({ onGoChat }) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('users');
   const [data, setData] = useState({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [expandedRow, setExpandedRow] = useState('');
   const [userSearch, setUserSearch] = useState('');
@@ -724,8 +689,6 @@ export default function AdminPage({ onGoChat }) {
   }, []);
 
   const loadActiveTab = useCallback(async () => {
-    setLoading(true);
-    setError('');
     try {
       const fetchers = {
         health: getHealth,
@@ -761,11 +724,21 @@ export default function AdminPage({ onGoChat }) {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, loadUsers]);
+  }, [activeTab, loadUsers, t]);
 
   useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) loadActiveTab();
+    });
+    return () => { cancelled = true; };
+  }, [loadActiveTab]);
+
+  const handleReload = () => {
+    setLoading(true);
+    setError('');
     loadActiveTab();
-  }, [activeTab, loadActiveTab]);
+  };
 
   const conversations = Array.isArray(data.conversations) ? data.conversations : [];
   const conversationTotals = conversations.reduce(
@@ -990,6 +963,8 @@ export default function AdminPage({ onGoChat }) {
             key={tab}
             className={`admin-tab ${activeTab === tab ? 'active' : ''}`}
             onClick={() => {
+              if (tab === activeTab) return;
+              setLoading(true);
               setActiveTab(tab);
               setError('');
             }}
@@ -1008,7 +983,7 @@ export default function AdminPage({ onGoChat }) {
             {activeTab === 'users' && (
               <button
                 type="button"
-                onClick={loadActiveTab}
+                onClick={handleReload}
                 style={{
                   border: '1px solid rgba(0,0,0,0.12)',
                   background: '#fff',
@@ -1085,7 +1060,7 @@ export default function AdminPage({ onGoChat }) {
             {activeTab === 'users' && !error && (
               <UsersPanel
                 users={data.users}
-                onReload={loadActiveTab}
+                onReload={handleReload}
                 onDeleteUser={(userId) =>
                   setData((prev) => ({
                     ...prev,
@@ -1126,17 +1101,25 @@ function AdminSupportPanel() {
   const [isPublic, setIsPublic] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const load = () => {
-    setLoading(true);
-    import('../api/client').then(({ default: client }) => {
-      client.get('/admin/support/tickets')
-        .then((r) => setTickets(Array.isArray(r.data) ? r.data : []))
-        .catch(() => setTickets([]))
-        .finally(() => setLoading(false));
-    });
-  };
+  const load = useCallback(async () => {
+    try {
+      const { default: client } = await import('../api/client');
+      const response = await client.get('/admin/support/tickets');
+      setTickets(Array.isArray(response.data) ? response.data : []);
+    } catch {
+      setTickets([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) load();
+    });
+    return () => { cancelled = true; };
+  }, [load]);
 
   const handleAnswer = async (ticketId) => {
     if (!answerText.trim()) return;
@@ -1150,6 +1133,7 @@ function AdminSupportPanel() {
       setAnsweringId(null);
       setAnswerText('');
       setIsPublic(false);
+      setLoading(true);
       load();
     } catch {
       // ignore
@@ -1162,6 +1146,7 @@ function AdminSupportPanel() {
     const { default: client } = await import('../api/client');
     try {
       await client.patch(`/admin/support/tickets/${ticketId}/publish`);
+      setLoading(true);
       load();
     } catch {
       // ignore

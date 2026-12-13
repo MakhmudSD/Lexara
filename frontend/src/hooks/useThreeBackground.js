@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import * as THREE from 'three';
 
 const PAPER_COUNT = 8;
 const DUST_COUNT = 140;
@@ -9,7 +8,7 @@ function seeded(seed) {
   return () => { s = (s * 1664525 + 1013904223) & 0xffffffff; return (s >>> 0) / 4294967296; };
 }
 
-function makePaperTexture(isDark) {
+function makePaperTexture(CanvasTexture, isDark) {
   const w = 210, h = 280;
   const canvas = document.createElement('canvas');
   canvas.width = w;
@@ -54,164 +53,179 @@ function makePaperTexture(isDark) {
   ctx.fillStyle = grad;
   ctx.fillRect(w - 14, 0, 14, h);
 
-  return new THREE.CanvasTexture(canvas);
+  return new CanvasTexture(canvas);
+}
+
+function mountBackground(mount, THREE) {
+  const isDark = (() => {
+    try { const s = localStorage.getItem('theme'); if (s) return s === 'dark'; } catch { /* no-op */ }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  })();
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: false,
+    alpha: true,
+    powerPreference: 'low-power',
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+  mount.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.set(0, 0, 30);
+
+  const paperTex = makePaperTexture(THREE.CanvasTexture, isDark);
+  const WORLD_DEPTH = 90;
+  const papers = [];
+  const rng = seeded(42);
+
+  const DOC_CONFIG = [
+    { x: -10, y:  2, z: -10, rotY:  0.40 },
+    { x:  -7, y: -1, z:  -8, rotY:  0.25 },
+    { x: -4.5,y:  3, z: -12, rotY:  0.15 },
+    { x:  4.5,y: -2, z: -11, rotY: -0.15 },
+    { x:   7, y:  1, z:  -9, rotY: -0.25 },
+    { x:  10, y: -1, z: -10, rotY: -0.40 },
+  ];
+
+  for (let i = 0; i < PAPER_COUNT; i++) {
+    const geo = new THREE.PlaneGeometry(3.2, 2.4);
+    const opacity = isDark
+      ? (0.04 + rng() * 0.04)
+      : (0.08 + rng() * 0.08);
+
+    const mat = new THREE.MeshBasicMaterial({
+      map: paperTex,
+      transparent: true,
+      opacity,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+
+    const mesh = new THREE.Mesh(geo, mat);
+    const cfg = DOC_CONFIG[i];
+
+    if (cfg) {
+      const yFrac = i / PAPER_COUNT;
+      mesh.position.set(cfg.x, cfg.y - yFrac * WORLD_DEPTH * 0.6, cfg.z);
+      mesh.rotation.set((rng() - 0.5) * 0.18, cfg.rotY, (rng() - 0.5) * 0.22);
+    } else {
+      const yFrac = i / PAPER_COUNT;
+      mesh.position.set(
+        (rng() - 0.5) * 24,
+        WORLD_DEPTH * 0.55 - yFrac * WORLD_DEPTH * 1.1,
+        -(10 + rng() * 16)
+      );
+      mesh.rotation.set(
+        (rng() - 0.5) * 0.28,
+        (rng() - 0.5) * 0.38,
+        (rng() - 0.5) * Math.PI * 0.5
+      );
+    }
+
+    mesh.userData = {
+      baseY: mesh.position.y,
+      floatAmp: 0.4 + rng() * 0.8,
+      floatFreq: 0.18 + rng() * 0.22,
+      floatOff: rng() * Math.PI * 2,
+      rotDrift: (rng() - 0.5) * 0.00010,
+    };
+
+    scene.add(mesh);
+    papers.push(mesh);
+  }
+
+  const dustPos = new Float32Array(DUST_COUNT * 3);
+  for (let i = 0; i < DUST_COUNT; i++) {
+    dustPos[i * 3 + 0] = (Math.random() - 0.5) * 50;
+    dustPos[i * 3 + 1] = WORLD_DEPTH * 0.6 - Math.random() * WORLD_DEPTH * 1.3;
+    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dustMat = new THREE.PointsMaterial({
+    size: 0.07,
+    color: isDark ? 0xd4c4a8 : 0x8a7060,
+    transparent: true,
+    opacity: isDark ? 0.35 : 0.30,
+    depthWrite: false,
+  });
+  scene.add(new THREE.Points(dustGeo, dustMat));
+
+  const mouse = { tx: 0, ty: 0, x: 0, y: 0 };
+  const onMouse = (e) => {
+    mouse.tx = (e.clientX / window.innerWidth - 0.5);
+    mouse.ty = -(e.clientY / window.innerHeight - 0.5);
+  };
+  window.addEventListener('mousemove', onMouse, { passive: true });
+
+  const onResize = () => {
+    const W = window.innerWidth, H = window.innerHeight;
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+    renderer.setSize(W, H);
+  };
+  window.addEventListener('resize', onResize, { passive: true });
+
+  let rafId;
+  let t = 0;
+
+  const tick = () => {
+    rafId = requestAnimationFrame(tick);
+    t += 0.016;
+
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const scrollRatio = window.scrollY / maxScroll;
+    const targetCamY = scrollRatio * -WORLD_DEPTH * 0.88;
+    camera.position.y += (targetCamY - camera.position.y) * 0.04;
+
+    mouse.x += (mouse.tx - mouse.x) * 0.06;
+    camera.position.x += (mouse.x * 2.5 - camera.position.x) * 0.03;
+
+    for (const p of papers) {
+      const { baseY, floatAmp, floatFreq, floatOff, rotDrift } = p.userData;
+      p.position.y = baseY + Math.sin(t * floatFreq + floatOff) * floatAmp;
+      p.rotation.z += rotDrift;
+    }
+
+    renderer.render(scene, camera);
+  };
+
+  tick();
+
+  return () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener('mousemove', onMouse);
+    window.removeEventListener('resize', onResize);
+    paperTex.dispose();
+    for (const p of papers) { p.geometry.dispose(); p.material.dispose(); }
+    dustGeo.dispose();
+    dustMat.dispose();
+    renderer.dispose();
+    if (mount.contains(renderer.domElement)) mount.removeChild(renderer.domElement);
+  };
 }
 
 export default function useThreeBackground(mountRef) {
   useEffect(() => {
     const mount = mountRef.current;
-    if (!mount) return;
-    if (typeof window === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!mount || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const isDark = (() => {
-      try { const s = localStorage.getItem('theme'); if (s) return s === 'dark'; } catch { /* no-op */ }
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    })();
-
-    const renderer = new THREE.WebGLRenderer({
-      antialias: false,
-      alpha: true,
-      powerPreference: 'low-power',
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setClearColor(0x000000, 0);
-    mount.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 200);
-    camera.position.set(0, 0, 30);
-
-    const paperTex = makePaperTexture(isDark);
-    const WORLD_DEPTH = 90;
-    const papers = [];
-    const rng = seeded(42);
-
-    const DOC_CONFIG = [
-      { x: -10, y:  2, z: -10, rotY:  0.40 },
-      { x:  -7, y: -1, z:  -8, rotY:  0.25 },
-      { x: -4.5,y:  3, z: -12, rotY:  0.15 },
-      { x:  4.5,y: -2, z: -11, rotY: -0.15 },
-      { x:   7, y:  1, z:  -9, rotY: -0.25 },
-      { x:  10, y: -1, z: -10, rotY: -0.40 },
-    ];
-
-    for (let i = 0; i < PAPER_COUNT; i++) {
-      const geo = new THREE.PlaneGeometry(3.2, 2.4);
-      const opacity = isDark
-        ? (0.04 + rng() * 0.04)
-        : (0.08 + rng() * 0.08);
-
-      const mat = new THREE.MeshBasicMaterial({
-        map: paperTex,
-        transparent: true,
-        opacity,
-        side: THREE.DoubleSide,
-        depthWrite: false,
+    let cancelled = false;
+    let dispose;
+    import('three')
+      .then((three) => {
+        if (!cancelled) dispose = mountBackground(mount, three);
+      })
+      .catch((error) => {
+        if (import.meta.env.DEV) console.debug('Background animation unavailable', error);
       });
 
-      const mesh = new THREE.Mesh(geo, mat);
-      const cfg = DOC_CONFIG[i];
-
-      if (cfg) {
-        const yFrac = i / PAPER_COUNT;
-        mesh.position.set(cfg.x, cfg.y - yFrac * WORLD_DEPTH * 0.6, cfg.z);
-        mesh.rotation.set((rng() - 0.5) * 0.18, cfg.rotY, (rng() - 0.5) * 0.22);
-      } else {
-        const yFrac = i / PAPER_COUNT;
-        mesh.position.set(
-          (rng() - 0.5) * 24,
-          WORLD_DEPTH * 0.55 - yFrac * WORLD_DEPTH * 1.1,
-          -(10 + rng() * 16)
-        );
-        mesh.rotation.set(
-          (rng() - 0.5) * 0.28,
-          (rng() - 0.5) * 0.38,
-          (rng() - 0.5) * Math.PI * 0.5
-        );
-      }
-
-      mesh.userData = {
-        baseY: mesh.position.y,
-        floatAmp: 0.4 + rng() * 0.8,
-        floatFreq: 0.18 + rng() * 0.22,
-        floatOff: rng() * Math.PI * 2,
-        rotDrift: (rng() - 0.5) * 0.00010,
-      };
-
-      scene.add(mesh);
-      papers.push(mesh);
-    }
-
-    const dustPos = new Float32Array(DUST_COUNT * 3);
-    for (let i = 0; i < DUST_COUNT; i++) {
-      dustPos[i * 3 + 0] = (Math.random() - 0.5) * 50;
-      dustPos[i * 3 + 1] = WORLD_DEPTH * 0.6 - Math.random() * WORLD_DEPTH * 1.3;
-      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
-    }
-    const dustGeo = new THREE.BufferGeometry();
-    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-    const dustMat = new THREE.PointsMaterial({
-      size: 0.07,
-      color: isDark ? 0xd4c4a8 : 0x8a7060,
-      transparent: true,
-      opacity: isDark ? 0.35 : 0.30,
-      depthWrite: false,
-    });
-    scene.add(new THREE.Points(dustGeo, dustMat));
-
-    const mouse = { tx: 0, ty: 0, x: 0, y: 0 };
-    const onMouse = (e) => {
-      mouse.tx = (e.clientX / window.innerWidth - 0.5);
-      mouse.ty = -(e.clientY / window.innerHeight - 0.5);
-    };
-    window.addEventListener('mousemove', onMouse, { passive: true });
-
-    const onResize = () => {
-      const W = window.innerWidth, H = window.innerHeight;
-      camera.aspect = W / H;
-      camera.updateProjectionMatrix();
-      renderer.setSize(W, H);
-    };
-    window.addEventListener('resize', onResize, { passive: true });
-
-    let rafId;
-    let t = 0;
-
-    const tick = () => {
-      rafId = requestAnimationFrame(tick);
-      t += 0.016;
-
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const scrollRatio = window.scrollY / maxScroll;
-      const targetCamY = scrollRatio * -WORLD_DEPTH * 0.88;
-      camera.position.y += (targetCamY - camera.position.y) * 0.04;
-
-      mouse.x += (mouse.tx - mouse.x) * 0.06;
-      camera.position.x += (mouse.x * 2.5 - camera.position.x) * 0.03;
-
-      for (const p of papers) {
-        const { baseY, floatAmp, floatFreq, floatOff, rotDrift } = p.userData;
-        p.position.y = baseY + Math.sin(t * floatFreq + floatOff) * floatAmp;
-        p.rotation.z += rotDrift;
-      }
-
-      renderer.render(scene, camera);
-    };
-
-    tick();
-
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('mousemove', onMouse);
-      window.removeEventListener('resize', onResize);
-      paperTex.dispose();
-      for (const p of papers) { p.geometry.dispose(); p.material.dispose(); }
-      dustGeo.dispose();
-      dustMat.dispose();
-      renderer.dispose();
-      if (mount.contains(renderer.domElement)) mount.removeChild(renderer.domElement);
+      cancelled = true;
+      dispose?.();
     };
-  }, []);
+  }, [mountRef]);
 }

@@ -5,7 +5,7 @@ import { useTranslation } from '../i18n/useTranslation';
 import { useChatSession } from '../hooks/useChatSession';
 import '../styles/LegalChatPage.css';
 
-export default function LegalChatPage({ workspaceId, workspaceName, jurisdiction = 'KR', onBack, onUpgrade }) {
+export default function LegalChatPage({ workspaceId, jurisdiction = 'KR', onBack, onUpgrade }) {
   const { t } = useTranslation();
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
