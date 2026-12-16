@@ -4,12 +4,13 @@ from datetime import datetime, timedelta
 from uuid import uuid4
 import secrets
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.auth import get_current_user
+from app.routes.demo_engagement import record as record_demo_engagement
 from app.core.dependencies import get_db, get_runtime
 from app.core.limiter import limiter
 from app.services.email_service import send_password_reset_email
@@ -54,6 +55,7 @@ def _auth_response(user: User, runtime: AppRuntime) -> AuthResponse:
 # @limiter.limit("5/minute")
 def register(
     payload: RegisterRequest,
+    x_demo_campaign: str | None = Header(default=None),
     db: Session = Depends(get_db),
     runtime: AppRuntime = Depends(get_runtime),
     ref: str | None = None,
@@ -90,13 +92,16 @@ def register(
             ))
     db.commit()
     db.refresh(user)
-    return _auth_response(user, runtime)
+    response = _auth_response(user, runtime)
+    record_demo_engagement(db, x_demo_campaign, sign_in=True)
+    return response
 
 
 @router.post("/login", response_model=AuthResponse)
 # @limiter.limit("10/minute")
 def login(
     payload: LoginRequest,
+    x_demo_campaign: str | None = Header(default=None),
     db: Session = Depends(get_db),
     runtime: AppRuntime = Depends(get_runtime),
 ) -> AuthResponse:
@@ -105,7 +110,9 @@ def login(
         raise AppError(401, "invalid_credentials", "Invalid email or password.")
     if not user.is_active:
         raise AppError(401, "inactive_user", "This account is inactive.")
-    return _auth_response(user, runtime)
+    response = _auth_response(user, runtime)
+    record_demo_engagement(db, x_demo_campaign, sign_in=True)
+    return response
 
 
 @router.get("/me", response_model=UserResponse)
