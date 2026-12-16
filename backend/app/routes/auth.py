@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from uuid import uuid4
+from typing import Annotated
 import secrets
 
 from fastapi import APIRouter, Depends, Header
@@ -55,10 +56,10 @@ def _auth_response(user: User, runtime: AppRuntime) -> AuthResponse:
 # @limiter.limit("5/minute")
 def register(
     payload: RegisterRequest,
-    x_demo_campaign: str | None = Header(default=None),
     db: Session = Depends(get_db),
     runtime: AppRuntime = Depends(get_runtime),
     ref: str | None = None,
+    x_demo_campaign: Annotated[str | None, Header()] = None,
 ) -> AuthResponse:
     existing = db.query(User).filter(User.email == payload.email).first()
     if existing is not None:
@@ -101,9 +102,9 @@ def register(
 # @limiter.limit("10/minute")
 def login(
     payload: LoginRequest,
-    x_demo_campaign: str | None = Header(default=None),
     db: Session = Depends(get_db),
     runtime: AppRuntime = Depends(get_runtime),
+    x_demo_campaign: Annotated[str | None, Header()] = None,
 ) -> AuthResponse:
     user = db.query(User).filter(User.email == payload.email).first()
     if user is None or not verify_password(payload.password, user.hashed_password):
