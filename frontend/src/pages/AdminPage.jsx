@@ -1,3 +1,4 @@
+import DemoEngagement from '../components/DemoEngagement';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
@@ -949,6 +950,7 @@ export default function AdminPage({ onGoChat }) {
 
   return (
     <div className="admin-page">
+      <DemoEngagement />
       <div className="admin-header">
         <div className="admin-header-row">
           <button className="admin-back-btn" onClick={onGoChat} aria-label="Back to chat">
