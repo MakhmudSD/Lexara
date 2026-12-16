@@ -1,12 +1,14 @@
+import { demoCampaign } from './demoCampaign';
+const demoOptions = demoCampaign ? { headers: { 'X-Demo-Campaign': demoCampaign } } : {};
 import client from './client';
 
 export const login = (email, password) =>
-  client.post('/auth/login', { email, password }).then((response) => response.data);
+  client.post('/auth/login', { email, password }, demoOptions).then((response) => response.data);
 
 export const register = (email, password, full_name, ref = null) => {
   const payload = { email, password, full_name };
   if (ref) payload.ref = ref;
-  return client.post('/auth/register', payload).then((response) => response.data);
+  return client.post('/auth/register', payload, demoOptions).then((response) => response.data);
 };
 
 export const getMe = (token) =>

@@ -4,6 +4,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.routes.demo_engagement import router as demo_engagement_router
 from app.routes.admin import router as admin_router
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
@@ -71,6 +72,7 @@ def create_app() -> FastAPI:
     app.include_router(documents_router)
     app.include_router(chat_router)
     app.include_router(admin_router)
+    app.include_router(demo_engagement_router)
     app.include_router(auth_router)
     app.include_router(billing_router)
     app.include_router(webhook_router)

@@ -2,14 +2,16 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from uuid import uuid4
+from typing import Annotated
 import secrets
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.auth import get_current_user
+from app.routes.demo_engagement import record as record_demo_engagement
 from app.core.dependencies import get_db, get_runtime
 from app.core.limiter import limiter
 from app.services.email_service import send_password_reset_email
@@ -57,6 +59,7 @@ def register(
     db: Session = Depends(get_db),
     runtime: AppRuntime = Depends(get_runtime),
     ref: str | None = None,
+    x_demo_campaign: Annotated[str | None, Header()] = None,
 ) -> AuthResponse:
     existing = db.query(User).filter(User.email == payload.email).first()
     if existing is not None:
@@ -90,7 +93,9 @@ def register(
             ))
     db.commit()
     db.refresh(user)
-    return _auth_response(user, runtime)
+    response = _auth_response(user, runtime)
+    record_demo_engagement(db, x_demo_campaign, sign_in=True)
+    return response
 
 
 @router.post("/login", response_model=AuthResponse)
@@ -99,13 +104,16 @@ def login(
     payload: LoginRequest,
     db: Session = Depends(get_db),
     runtime: AppRuntime = Depends(get_runtime),
+    x_demo_campaign: Annotated[str | None, Header()] = None,
 ) -> AuthResponse:
     user = db.query(User).filter(User.email == payload.email).first()
     if user is None or not verify_password(payload.password, user.hashed_password):
         raise AppError(401, "invalid_credentials", "Invalid email or password.")
     if not user.is_active:
         raise AppError(401, "inactive_user", "This account is inactive.")
-    return _auth_response(user, runtime)
+    response = _auth_response(user, runtime)
+    record_demo_engagement(db, x_demo_campaign, sign_in=True)
+    return response
 
 
 @router.get("/me", response_model=UserResponse)

@@ -1,3 +1,5 @@
+import { demoCampaign } from './api/demoCampaign'
+import { API_BASE_URL } from './api/client'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import * as Sentry from '@sentry/react'
@@ -8,6 +10,10 @@ import './index.css'
 import './i18n/i18n'
 import i18n from './i18n/i18n'
 import App from './App.jsx'
+
+if (demoCampaign) {
+  void fetch(`${API_BASE_URL}/demo-engagement/${demoCampaign}/open`, { method: 'POST', keepalive: true }).catch(() => {});
+}
 
 const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN
 
