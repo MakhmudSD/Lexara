@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { streamChat } from '../api/chat';
 
 const HISTORY_LIMIT = 12;
+const RETRYABLE_STREAM_ERRORS = new Set(['network_error', 'stream_interrupted', 'parse_error', 'internal_error']);
 
 function buildStorageKey(userId, workspaceId, jurisdiction) {
   return jurisdiction
@@ -28,6 +29,7 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [retryTurn, setRetryTurn] = useState(null);
 
   const _userId = (() => {
     try { return JSON.parse(localStorage.getItem('authUser') || '{}').id || ''; } catch { return ''; }
@@ -56,6 +58,7 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
   const loadSession = useCallback((sessionId) => {
     const session = sessions.find((item) => item.id === sessionId);
     if (!session) return;
+    setRetryTurn(null);
     setActiveSessionId(session.id);
     const normalized = normalizeMessages(session.messages || [], new Date(session.createdAt || Date.now()).getTime());
     setMessages(normalized);
@@ -82,6 +85,7 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
   }, [workspaceId, _userId, jurisdiction]);
 
   const createNewSession = useCallback(() => {
+    setRetryTurn(null);
     const newSession = {
       id: globalThis.crypto?.randomUUID?.() || `session-${Date.now()}`,
       title: t('new_conversation'),
@@ -172,7 +176,7 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
     textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
   }, [input]);
 
-  const sendMessage = useCallback(async (text) => {
+  const sendMessage = useCallback(async (text, previousUserMessageId = null) => {
     if (!text.trim() || isLoading || !workspaceId) return;
     const question = text.trim();
     let sessionId = activeSessionId;
@@ -193,15 +197,19 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
     }
 
     const historyForRequest = history.slice(-HISTORY_LIMIT);
-    const assistantId = `assistant-${Date.now()}`;
+    const turnId = globalThis.crypto?.randomUUID?.() || Date.now();
+    const assistantId = `assistant-${turnId}`;
+    const userMessageId = previousUserMessageId || `user-${turnId}`;
     const sentAt = new Date().toISOString();
 
-    setInput('');
+    if (!previousUserMessageId) setInput('');
     setError('');
+    setRetryTurn(null);
     setIsLoading(true);
     setMessages((prev) => [
       ...prev,
-      { role: 'user', content: question, timestamp: sentAt },
+      ...(previousUserMessageId && prev.some(m => m.id === userMessageId)
+        ? [] : [{ id: userMessageId, role: 'user', content: question, timestamp: sentAt }]),
       { id: assistantId, role: 'assistant', content: '', sources: [], mode: 'rag', isStreaming: true, timestamp: sentAt },
     ]);
 
@@ -257,7 +265,11 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
       (errData) => {
         if (settled) return;
         settled = true;
-        const { code = '', message = '' } = errData;
+        const { code = '', message = '', status = 0 } = errData || {};
+        const isTransient = RETRYABLE_STREAM_ERRORS.has(code) || status === 408 || status >= 500;
+        if (isTransient) {
+          setRetryTurn({ workspaceId, sessionId, jurisdiction, question, userMessageId });
+        }
         if (onQuotaError && (code === 'monthly_quota_exceeded' || code === 'legal_quota_exceeded')) {
           onQuotaError({ code, message });
         }
@@ -273,6 +285,12 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
     );
   }, [activeSessionId, appendHistory, history, isLoading, saveSession, sessions, t, workspaceId, _userId, jurisdiction, onQuotaError]);
 
+  const canRetryQuestion = Boolean(error && !isLoading && retryTurn && retryTurn.workspaceId === workspaceId
+    && retryTurn.sessionId === activeSessionId && retryTurn.jurisdiction === jurisdiction);
+  const retryQuestion = () => {
+    if (canRetryQuestion) void sendMessage(retryTurn.question, retryTurn.userMessageId);
+  };
+
   return {
     messages, setMessages,
     history,
@@ -281,7 +299,7 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
     input, setInput,
     sidebarOpen, setSidebarOpen,
     isLoading,
-    error, setError,
+    error, setError, canRetryQuestion, retryQuestion,
     messagesEndRef,
     textareaRef,
     sendMessage,

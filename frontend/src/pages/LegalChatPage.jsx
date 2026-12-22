@@ -16,7 +16,7 @@ export default function LegalChatPage({ workspaceId, jurisdiction = 'KR', onBack
   const {
     messages, sessions, activeSessionId,
     input, setInput, sidebarOpen, setSidebarOpen,
-    isLoading, error,
+    isLoading, error, canRetryQuestion, retryQuestion,
     messagesEndRef, textareaRef,
     sendMessage, createNewSession, deleteSession, loadSession,
   } = useChatSession({ workspaceId, jurisdiction, t, onQuotaError: handleQuotaError });
@@ -102,7 +102,12 @@ export default function LegalChatPage({ workspaceId, jurisdiction = 'KR', onBack
           <div ref={messagesEndRef} />
         </div>
 
-        {error && <div className="error-banner">{error}</div>}
+        {error && (
+          <div className="error-banner">
+            <span role="alert">{error}</span>
+            {canRetryQuestion && <button type="button" className="chat-retry-btn" onClick={retryQuestion}>{t('retry_question')}</button>}
+          </div>
+        )}
 
         <div className="chat-input-area">
           <div className="chat-input-wrapper">

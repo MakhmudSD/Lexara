@@ -175,3 +175,35 @@ describe('ChatMessage — sources', () => {
     expect(preview).toHaveTextContent(`${longText.slice(0, 200)}…`);
   });
 });
+
+describe('ChatMessage — inline evidence navigation', () => {
+  const sources = [
+    { document_id: 'd1', filename: 'one.txt', score: 0.9, text: 'Passage one.' },
+    { document_id: 'd2', filename: 'two.txt', score: 0.8, text: 'Passage two.' },
+  ];
+
+  it('opens and focuses only the matching Pro passage', () => {
+    localStorage.setItem('authUser', JSON.stringify({ plan: 'pro' }));
+    const { container } = render(
+      <ChatMessage role="assistant" content="Evidence [Excerpt 2]. Invalid [Excerpt 7]." sources={sources} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '[Excerpt 2]' }));
+    expect(screen.queryByRole('button', { name: '[Excerpt 7]' })).not.toBeInTheDocument();
+    const [first, second] = container.querySelectorAll('details.source-card');
+    expect(first).not.toHaveAttribute('open');
+    expect(second).toHaveAttribute('open');
+    expect(second.querySelector('summary')).toHaveFocus();
+    expect(second.querySelector('blockquote')).toHaveTextContent('Passage two.');
+  });
+
+  it('focuses only the filename for free and expired paid plans', () => {
+    localStorage.setItem('authUser', JSON.stringify({ plan: 'business', plan_expires_at: '2001-01-01T00:00:00Z' }));
+    const { container } = render(
+      <ChatMessage role="assistant" content="Evidence [Excerpt 2]." sources={sources} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '[Excerpt 2]' }));
+    expect(container.querySelector('blockquote')).not.toBeInTheDocument();
+    expect(document.activeElement).toHaveTextContent('two.txt');
+    expect(container).not.toHaveTextContent('Passage two.');
+  });
+});

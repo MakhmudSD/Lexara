@@ -39,7 +39,7 @@ export default function ChatPage({ workspaceId, workspaceName, onChangeWorkspace
     input, setInput,
     sidebarOpen, setSidebarOpen,
     isLoading,
-    error, setError,
+    error, setError, canRetryQuestion, retryQuestion,
     messagesEndRef,
     textareaRef,
     sendMessage,
@@ -453,7 +453,12 @@ export default function ChatPage({ workspaceId, workspaceName, onChangeWorkspace
           <div ref={messagesEndRef} />
         </div>
 
-        {!connectionError && error && <div className="error-banner">{error}</div>}
+        {!connectionError && error && (
+          <div className="error-banner">
+            <span role="alert">{error}</span>
+            {canRetryQuestion && <button type="button" className="chat-retry-btn" onClick={retryQuestion}>{t('retry_question')}</button>}
+          </div>
+        )}
 
         <div className="chat-input-area">
           <div className={`chat-input-wrapper ${!workspaceId || connectionError ? 'disabled' : ''}`}>

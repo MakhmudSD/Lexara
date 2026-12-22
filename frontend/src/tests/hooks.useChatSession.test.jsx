@@ -34,3 +34,31 @@ it('shows neutral search advice when an otherwise successful request returns no 
   });
   expect(result.current.history.at(-1)).toEqual({ role: 'assistant', content: '' });
 });
+
+it('retries a transient failure only on request and without duplicating the question or prior history', async () => {
+  streamChat.mockImplementationOnce(async (_workspace, _question, _history, _delta, _sources, _done, onError) => {
+    onError({ status: 503, code: 'unavailable', message: 'Service unavailable' });
+  }).mockImplementationOnce(async (_workspace, _question, _history, onDelta, onSources, onDone) => {
+    onDelta('One recovered answer.');
+    onSources([]);
+    onDone({ mode: 'rag' });
+  });
+  localStorage.setItem('authUser', JSON.stringify({ id: 'fixture-user' }));
+  localStorage.setItem('lexara_sessions_fixture-user_fixture-workspace', JSON.stringify([
+    { id: 'fixture-session', messages: [] },
+  ]));
+  const { result } = renderHook(() => {
+    const { t } = useTranslation();
+    return useChatSession({ workspaceId: 'fixture-workspace', t });
+  });
+  await waitFor(() => expect(result.current.activeSessionId).toBe('fixture-session'));
+  await act(async () => result.current.sendMessage('What is the deadline?'));
+  expect(result.current.canRetryQuestion).toBe(true);
+  expect(result.current.history).toEqual([]);
+  expect(streamChat).toHaveBeenCalledTimes(1);
+  await act(async () => { result.current.retryQuestion(); });
+  expect(streamChat.mock.calls[1].slice(0, 3)).toEqual(['fixture-workspace', 'What is the deadline?', []]);
+  expect(result.current.messages.filter(m => m.role === 'user')).toHaveLength(1);
+  expect(result.current.messages.at(-1).content).toBe('One recovered answer.');
+  expect(result.current.canRetryQuestion).toBe(false);
+});

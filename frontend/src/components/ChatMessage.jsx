@@ -12,13 +12,20 @@ function escapeHtml(text = '') {
     .replace(/'/g, '&#39;');
 }
 
-function formatInline(text = '') {
+function formatInline(text = '', sourceCount = 0) {
   return text
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/g, '<em>$1</em>');
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/\[Excerpt ([1-9]\d*)\]/gi, (marker, value) => {
+      const index = Number(value);
+      // The marker came from escaped text; only emit markup for validated numeric indices.
+      return index <= sourceCount
+        ? `<button type="button" class="inline-source-link" data-source-index="${index - 1}">${marker}</button>`
+        : marker;
+    });
 }
 
-function renderMarkdown(text = '') {
+function renderMarkdown(text = '', sourceCount = 0) {
   const escaped = escapeHtml(text);
   const lines = escaped.split(/\r?\n/);
   const blocks = [];
@@ -49,12 +56,12 @@ function renderMarkdown(text = '') {
 
     if (numbered) {
       flushParagraph();
-      listItems.push(formatInline(numbered[2]));
+      listItems.push(formatInline(numbered[2], sourceCount));
       continue;
     }
 
     flushList();
-    paragraph.push(formatInline(line));
+    paragraph.push(formatInline(line, sourceCount));
   }
 
   flushParagraph();
@@ -62,7 +69,7 @@ function renderMarkdown(text = '') {
   return blocks.join('');
 }
 
-function SourceCard({ source, plan }) {
+function SourceCard({ source, plan, index, cardRef, evidenceLabel }) {
   const effectivePlan = (plan || 'free').toLowerCase();
   const score = source.score || 0;
   const scoreClass = score >= 0.75 ? 'high' : score >= 0.55 ? 'medium' : 'low';
@@ -76,18 +83,27 @@ function SourceCard({ source, plan }) {
     ? source.text.substring(0, excerptLen) + (source.text.length > excerptLen ? '…' : '')
     : null;
 
-  return (
-    <div className="source-card">
-      <div className="source-card-header">
-        <span className={`source-score-dot ${scoreClass}`} aria-hidden="true" />
-        <span className="source-filename" title={filename}>{filename}</span>
-        {showScoreBadge && (
-          <span className={`source-score-badge source-score-badge--${scoreClass}`}>
-            {Math.round(score * 100)}%
-          </span>
-        )}
-      </div>
-      {excerpt && <p className="source-preview">{excerpt}</p>}
+  const header = (
+    <>
+      <span className={`source-score-dot ${scoreClass}`} aria-hidden="true" />
+      <span className="source-number">[{index + 1}]</span>
+      <span className="source-filename" title={filename}>{filename}</span>
+      {showScoreBadge && (
+        <span className={`source-score-badge source-score-badge--${scoreClass}`}>
+          {Math.round(score * 100)}%
+        </span>
+      )}
+    </>
+  );
+
+  return excerpt ? (
+    <details className="source-card source-card-expandable" aria-label={evidenceLabel} ref={cardRef}>
+      <summary className="source-card-header">{header}</summary>
+      <blockquote className="source-preview">{excerpt}</blockquote>
+    </details>
+  ) : (
+    <div className="source-card" tabIndex={-1} ref={cardRef}>
+      <div className="source-card-header">{header}</div>
     </div>
   );
 }
@@ -104,6 +120,8 @@ function formatTime(timestamp) {
 export default function ChatMessage({ role, content, sources, mode, isStreaming, timestamp }) {
   const { t } = useTranslation();
   const [showSources, setShowSources] = useState(false);
+  const [selectedSource, setSelectedSource] = useState(null);
+  const sourceCards = useRef([]);
   const _plan = (() => { try { const u = JSON.parse(localStorage.getItem('authUser') || '{}'); const exp = u.plan_expires_at && new Date(u.plan_expires_at) < new Date(); return exp ? 'free' : (u.plan || 'free'); } catch { return 'free'; } })();
   const rowRef = useRef(null);
 
@@ -117,11 +135,27 @@ export default function ChatMessage({ role, content, sources, mode, isStreaming,
     );
   // run only on mount
   }, []);
+  useEffect(() => {
+    if (!showSources || !selectedSource) return;
+    const card = sourceCards.current[selectedSource.index];
+    if (!card) return;
+    if (card.tagName === 'DETAILS') card.open = true;
+    (card.querySelector('summary') || card).focus();
+    card.scrollIntoView?.({ block: 'nearest' });
+  }, [selectedSource, showSources]);
+
+  function openInlineSource(event) {
+    const button = event.target.closest('button[data-source-index]');
+    if (!button) return;
+    setShowSources(true);
+    setSelectedSource({ index: Number(button.dataset.sourceIndex) });
+  }
+
   const isUser = role === 'user';
   const hasRealSources = sources && sources.length > 0;
   const hasAnswer = role === 'assistant' && content && content.trim();
   const showThinking = !isUser && isStreaming && (!content || content.length === 0);
-  const renderedAnswer = !isUser && content ? renderMarkdown(content) : '';
+  const renderedAnswer = !isUser && content ? renderMarkdown(content, sources?.length || 0) : '';
 
   const topScore = sources?.length > 0
     ? Math.max(...sources.map((s) => s.score || 0))
@@ -156,7 +190,7 @@ export default function ChatMessage({ role, content, sources, mode, isStreaming,
               </p>
             ) : (
               <>
-                <div className="message-text" dangerouslySetInnerHTML={{ __html: renderedAnswer }} />
+                <div className="message-text" onClick={openInlineSource} dangerouslySetInnerHTML={{ __html: renderedAnswer }} />
                 {isStreaming && <span className="cursor" aria-hidden="true" />}
               </>
             )}
@@ -170,7 +204,7 @@ export default function ChatMessage({ role, content, sources, mode, isStreaming,
               </p>
             ) : (
               <>
-                <div className="message-text" dangerouslySetInnerHTML={{ __html: renderedAnswer }} />
+                <div className="message-text" onClick={openInlineSource} dangerouslySetInnerHTML={{ __html: renderedAnswer }} />
                 {isStreaming && <span className="cursor" aria-hidden="true" />}
               </>
             )
@@ -194,7 +228,10 @@ export default function ChatMessage({ role, content, sources, mode, isStreaming,
       {hasRealSources && (
         <div className="sources-section">
           <div className="sources-meta-row">
-            <button className="sources-toggle-btn" type="button" onClick={() => setShowSources((value) => !value)}>
+            <button className="sources-toggle-btn" type="button" aria-expanded={showSources} onClick={() => {
+              setSelectedSource(null);
+              setShowSources((value) => !value);
+            }}>
               <span>{sources.length} {t('references')}</span>
               <span className="sources-arrow">{showSources ? '↑' : '↓'}</span>
             </button>
@@ -216,7 +253,9 @@ export default function ChatMessage({ role, content, sources, mode, isStreaming,
           {showSources && (
             <div className="sources-grid">
               {sources.map((source, index) => (
-                <SourceCard key={index} source={source} plan={_plan} />
+                <SourceCard key={index} source={source} plan={_plan} index={index}
+                  cardRef={node => { sourceCards.current[index] = node; }}
+                  evidenceLabel={t('source_evidence')} />
               ))}
             </div>
           )}

@@ -52,7 +52,7 @@ export const streamChat = async (
       } catch {
         errData = { code: 'request_failed', message: fallback || 'Streaming request failed' };
       }
-      onError?.(errData);
+      onError?.({ ...errData, ...(response.status ? { status: response.status } : {}) });
       return;
     }
 

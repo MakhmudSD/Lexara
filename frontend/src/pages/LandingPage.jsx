@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { LexaraLogo } from '../assets/LexaraLogo';
 import { useTranslation } from '../i18n/useTranslation';
 import ThreeBackground from '../components/ThreeBackground';
+import ReviewerDemo, { LEXARA_REPO, ReviewerDemoPreview } from '../components/ReviewerDemo';
 import '../styles/LandingPage.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -575,6 +576,10 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
               <button onClick={onSignUp} className="landing-btn-cta-primary landing-btn-cta-glow">{t('landing_cta_primary')}</button>
               <button onClick={onSignIn} className="landing-btn-cta-ghost">{t('landing_cta_secondary')}</button>
             </div>
+            <div className="reviewer-demo-links">
+              <a href="#reviewer-demo">{t('reviewer_demo_try')}</a>
+              <a href={LEXARA_REPO}>{t('reviewer_demo_code')}</a>
+            </div>
             <div className="landing-hero-trust">
               <span className="landing-trust-chip">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
@@ -604,16 +609,7 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
               maxDeg={8}
               style={{ '--reveal-delay': '120ms' }}
             >
-              <div className="landing-hero-demo-urlbar">{t('demo_url') || 'Sample conversation'}</div>
-              <div className="landing-hero-demo-msg landing-hero-demo-msg--user">{t('landing_demo_question')}</div>
-              <div className="landing-hero-demo-msg landing-hero-demo-msg--assistant">
-                {t('landing_demo_answer')}
-              </div>
-              <div className="landing-hero-demo-msg landing-hero-demo-msg--user">{t('landing_demo_cta')}</div>
-              <div className="landing-hero-demo-msg landing-hero-demo-msg--assistant">
-                {t('demo_references') || 'References: policy_v2.pdf · contract_notes.docx'}
-              </div>
-              <div className="landing-hero-demo-footer">{t('demo_powered') || 'Powered by Lexara AI'}</div>
+              <ReviewerDemoPreview />
             </TiltCard>
             <FloatingDocs heroRef={heroSectionRef} />
           </div>
@@ -650,43 +646,7 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
         </div>
       </div>
 
-      {/* ── Demo mockup ── */}
-      <section className="landing-demo">
-        <div className="landing-demo-window">
-          <div className="landing-demo-titlebar">
-            <span className="landing-demo-dot" style={{ background: '#ff5f57' }} />
-            <span className="landing-demo-dot" style={{ background: '#febc2e' }} />
-            <span className="landing-demo-dot" style={{ background: '#28c840' }} />
-            <span className="landing-demo-title">Lexara</span>
-          </div>
-          <div className="landing-demo-body">
-            <div className="landing-demo-user">
-              {t('landing_demo_question')}
-            </div>
-            <div className="landing-demo-assistant">
-              <p>{t('landing_demo_answer')}</p>
-              <div className="landing-demo-sources">
-                <span className="landing-demo-source">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
-                  contract.pdf · clause 14.2
-                </span>
-                <span className="landing-demo-source">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
-                  contract.pdf · clause 14.3
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="landing-demo-input">
-            <span className="landing-demo-placeholder">
-              {t('input_placeholder_ready') || 'Ask about your documents…'}
-            </span>
-            <span className="landing-demo-send">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg>
-            </span>
-          </div>
-        </div>
-      </section>
+      <ReviewerDemo />
 
       {/* ── Features ── */}
       <section id="features" className="landing-features-section">
@@ -838,7 +798,8 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
             © {new Date().getFullYear()} ·
             <button onClick={onPrivacy} className="landing-footer-link">{t('landing_footer_privacy') || 'Privacy'}</button>·
             <button onClick={onTerms} className="landing-footer-link">{t('landing_footer_terms') || 'Terms'}</button>·
-            <span>{t('landing_footer_contact') || 'Contact'}</span>
+            <a href={LEXARA_REPO} className="landing-footer-link">{t('reviewer_demo_code')}</a>·
+            <a href={`${LEXARA_REPO}/issues`} className="landing-footer-link">{t('reviewer_demo_issues')}</a>
           </div>
         </div>
       </footer>

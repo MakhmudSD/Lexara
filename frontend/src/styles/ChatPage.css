@@ -1029,3 +1029,16 @@
   line-height: 1.4;
   word-break: break-word;
 }
+
+.error-banner { flex-wrap: wrap; }
+.chat-retry-btn {
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit;
+  min-height: 34px;
+  padding: 0.25rem 0.6rem;
+}
+.chat-retry-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

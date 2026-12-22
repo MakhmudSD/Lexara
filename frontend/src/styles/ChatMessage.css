@@ -336,3 +336,40 @@
 .source-score-badge--high   { background: #dcfce7; color: #15803d; }
 .source-score-badge--medium { background: #fef9c3; color: #a16207; }
 .source-score-badge--low    { background: #fee2e2; color: #b91c1c; }
+
+.inline-source-link {
+  background: none;
+  border: 0;
+  color: var(--color-accent);
+  cursor: pointer;
+  display: inline;
+  font: inherit;
+  padding: 0 0.15em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.inline-source-link:focus-visible,
+.source-card:focus-visible,
+.source-card summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.source-card-expandable summary {
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  min-height: 34px;
+}
+.source-card-expandable summary::after {
+  content: "+";
+  color: var(--color-accent);
+}
+.source-card-expandable[open] summary::after { content: "−"; }
+.source-card-expandable .source-preview {
+  display: block;
+  margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  -webkit-line-clamp: unset;
+}
+.source-number { color: var(--color-text-muted); font-size: 0.75rem; }

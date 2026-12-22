@@ -4,7 +4,7 @@ Lexara is a multilingual document Q&A and research app. Upload a PDF, DOCX, or T
 
 **[Open the live app](https://lexara-top.vercel.app)** · **[Backend guide](backend/README.md)**
 
-The landing page includes a sample cited conversation you can read without an account. Sign up to try document chat in your own workspace. The API runs on Render’s free tier, so the first request after inactivity can take about a minute.
+Choose **Try the demo** on the landing page to replay three responses to synthetic documents: an answer with a clickable passage, no matching evidence, and an interrupted reply. The replay sends no AI requests and requires no account. Sign up to try document chat in your own workspace. The API runs on Render’s free tier, so the first request after inactivity can take about a minute.
 
 ## Try document Q&A
 
