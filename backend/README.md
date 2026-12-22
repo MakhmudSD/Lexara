@@ -34,3 +34,7 @@ Copy [`.env.example`](.env.example) to `.env` and configure the services you use
 | `GET /legal/workspaces` | List available legal corpus workspaces. |
 | `POST /research/stream` | Stream a web-assisted research report. |
 | `GET /health` | Check API/database availability and report the Render Git revision when known. |
+
+## Local migration and restore rehearsal
+
+Run `bash scripts/rehearse_migration.sh` from the backend directory with Python dependencies installed and PostgreSQL binaries (with pgvector available) on PATH. Set `PYTHON_BIN` to select an existing virtualenv. The script starts private local sockets, ignores inherited application settings, creates a synthetic user and document chunk on revision 018, boots the API to upgrade to 020, verifies database health and row preservation, and separately restores the pre- and post-upgrade dumps. It writes no production data and does not imply that restoring a production backup is lossless. The Docker and Railway entry points both let application startup run Alembic once with one worker. This is not a concurrent-migration lock. Use a verified backup/restore plan, not Alembic downgrade, as the recovery path: rolling back revision 019 drops vector and metadata columns.
