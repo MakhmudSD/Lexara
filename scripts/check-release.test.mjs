@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -57,6 +58,49 @@ test('unknown revisions and SPA HTML do not count as releases', async () => {
   assert.deepEqual(result.map(probe => probe.ok), [false, false]);
   assert.match(result[0].detail, /Expected JSON/);
   assert.match(result[1].detail, /unknown/);
+});
+
+test('real loopback probes accept JSON, refuse redirects, and reject SPA HTML', async () => {
+  let mode = 'json';
+  const requests = [];
+  const server = createServer((req, res) => {
+    requests.push([req.method, req.url, req.headers.authorization, req.headers.cookie]);
+    if (req.url === '/release.json' && mode === 'redirect') {
+      res.writeHead(302, { location: '/redirect-target' }).end();
+    } else if (req.url === '/release.json' && mode === 'html') {
+      res.writeHead(200, { 'content-type': 'text/html' }).end('<html>SPA</html>');
+    } else {
+      const payload = req.url === '/health'
+        ? { revision: SHA, status: 'ok', db: 'ok' }
+        : { revision: SHA };
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify(payload));
+    }
+  });
+  try {
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const check = () => checkRelease({ expected: SHA, frontend: origin, backend: origin, timeoutMs: 5_000 });
+    assert.deepEqual((await check()).map(probe => probe.ok), [true, true]);
+    mode = 'redirect';
+    const redirected = await check();
+    assert.deepEqual(redirected.map(probe => probe.ok), [false, true]);
+    assert.match(redirected[0].detail, /redirected/);
+    mode = 'html';
+    const html = await check();
+    assert.deepEqual(html.map(probe => probe.ok), [false, true]);
+    assert.match(html[0].detail, /Expected JSON/);
+    assert.deepEqual(requests.map(([, path]) => path).sort(), [
+      '/health', '/health', '/health', '/release.json', '/release.json', '/release.json',
+    ]);
+    for (const [method, , authorization, cookie] of requests) {
+      assert.deepEqual([method, authorization, cookie], ['GET', undefined, undefined]);
+    }
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
 });
 
 test('invalid origins or short SHAs never send requests', async () => {
