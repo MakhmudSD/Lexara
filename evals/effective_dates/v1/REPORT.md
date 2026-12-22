@@ -32,6 +32,21 @@ fusion occurred among boundary/overlap cases (boundary **2/3 vs 1/3**,
 overlap **3/3 vs 2/3**). This tiny holdout does not justify changing
 production ranking weights.
 
+## Before testing a selector
+
+These synthetic headers have known provenance because the fixture author
+supplied it. This does not establish that real header extraction, scope
+assignment, or source verification is correct.
+
+Metadata alone can identify an active set, not whether the active clauses
+agree or contradict each other. A later selector must compare their
+substantive provisions (or independently verified structured values), or
+abstain if it cannot determine agreement. It must not receive the fixture's
+gold policy/scope labels as normal query inputs. A run supplied with those
+labels would be an **oracle benchmark**, not evidence that the app can
+infer policy or scope from a user's question. Report that run separately
+from any end-to-end evaluation.
+
 ## Independent hand-check
 
 - **Inclusive start / exclusive end:** `new-rule-first-day` asks for the

@@ -3,6 +3,8 @@ from collections import Counter
 import hashlib
 import json
 
+import pytest
+
 from scripts.record_effective_date_baseline import DATASET, FROZEN_LABELS, METHODS, OUTPUT, ROOT, summarize, validate_fixture
 
 
@@ -55,3 +57,12 @@ def test_labels_distinguish_effective_boundary_and_authority_from_document_date(
     assert cases["conflict-overlap"]["expected"]["state"] == "conflict"
     assert len(cases["conflict-overlap"]["expected"]["required_evidence_ids"]) == 2
     assert not cases["conflict-overlap"]["expected"]["allowed_selection_ids"]
+
+
+@pytest.mark.parametrize(("field", "value"), [("policy_id", "other-policy"), ("scope", "other-scope")])
+def test_fixture_rejects_supersession_across_policy_or_scope(field, value):
+    fixture = json.loads((ROOT / DATASET).read_text())
+    prior = next(clause for clause in fixture["clauses"] if clause["id"] == "purchase-old#5")
+    prior[field] = value
+    with pytest.raises(AssertionError, match="Supersession must stay within the same policy and scope"):
+        validate_fixture(fixture)

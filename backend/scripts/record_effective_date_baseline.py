@@ -44,6 +44,12 @@ def validate_fixture(fixture):
                 date.fromisoformat(value)
                 assert value in (row["explicit_header"] or row["text"])
         assert set(row["supersedes"]) <= set(clauses)
+        for target in row["supersedes"]:
+            prior = clauses[target]
+            assert (
+                row["policy_id"] and row["scope"]
+                and (row["policy_id"], row["scope"]) == (prior["policy_id"], prior["scope"])
+            ), f"Supersession must stay within the same policy and scope: {row['id']} -> {target}"
     for row in fixture["cases"]:
         date.fromisoformat(row["as_of"])
         gold = row["expected"]
