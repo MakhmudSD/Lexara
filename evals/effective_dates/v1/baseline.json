@@ -1,0 +1,1229 @@
+{
+  "dataset": "lexara-effective-dates-v1",
+  "frozen_labels_commit": "a2ec4d3a311182ed2b8b6395129052ebe1086070",
+  "fixture_sha256": "38ad0ff5fc16825f574d2b05cfefc3f95a6280fa36dec3a4637977cd865d3bd6",
+  "postgres_major": 18,
+  "pgvector_version": "0.8.2",
+  "top_k": 3,
+  "local_embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "local_model_checkpoint": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+  "passages": 22,
+  "questions": 20,
+  "expected_outcomes": {
+    "select": 9,
+    "abstain": 10,
+    "conflict": 1
+  },
+  "selection_measured": false,
+  "abstention_measured": false,
+  "generation_measured": false,
+  "results": {
+    "bm25": {
+      "overall": {
+        "evidence_cases": 10,
+        "hit_at_1": 6,
+        "hit_at_3": 10,
+        "all_required_at_3": 10,
+        "mrr_at_3": 0.8,
+        "abstain_cases": 10,
+        "abstain_with_any_candidates": 10,
+        "abstain_with_diagnostic_hit_at_3": 10
+      },
+      "by_category": {
+        "boundary": {
+          "evidence_cases": 3,
+          "hit_at_1": 1,
+          "hit_at_3": 3,
+          "all_required_at_3": 3,
+          "mrr_at_3": 0.6667,
+          "abstain_cases": 1,
+          "abstain_with_any_candidates": 1,
+          "abstain_with_diagnostic_hit_at_3": 1
+        },
+        "future": {
+          "evidence_cases": 1,
+          "hit_at_1": 1,
+          "hit_at_3": 1,
+          "all_required_at_3": 1,
+          "mrr_at_3": 1.0,
+          "abstain_cases": 1,
+          "abstain_with_any_candidates": 1,
+          "abstain_with_diagnostic_hit_at_3": 1
+        },
+        "gap": {
+          "evidence_cases": 0,
+          "hit_at_1": 0,
+          "hit_at_3": 0,
+          "all_required_at_3": 0,
+          "mrr_at_3": null,
+          "abstain_cases": 1,
+          "abstain_with_any_candidates": 1,
+          "abstain_with_diagnostic_hit_at_3": 1
+        },
+        "identity": {
+          "evidence_cases": 1,
+          "hit_at_1": 1,
+          "hit_at_3": 1,
+          "all_required_at_3": 1,
+          "mrr_at_3": 1.0,
+          "abstain_cases": 2,
+          "abstain_with_any_candidates": 2,
+          "abstain_with_diagnostic_hit_at_3": 2
+        },
+        "overlap": {
+          "evidence_cases": 3,
+          "hit_at_1": 2,
+          "hit_at_3": 3,
+          "all_required_at_3": 3,
+          "mrr_at_3": 0.8333,
+          "abstain_cases": 0,
+          "abstain_with_any_candidates": 0,
+          "abstain_with_diagnostic_hit_at_3": 0
+        },
+        "provenance": {
+          "evidence_cases": 0,
+          "hit_at_1": 0,
+          "hit_at_3": 0,
+          "all_required_at_3": 0,
+          "mrr_at_3": null,
+          "abstain_cases": 3,
+          "abstain_with_any_candidates": 3,
+          "abstain_with_diagnostic_hit_at_3": 3
+        },
+        "supersession": {
+          "evidence_cases": 2,
+          "hit_at_1": 1,
+          "hit_at_3": 2,
+          "all_required_at_3": 2,
+          "mrr_at_3": 0.75,
+          "abstain_cases": 0,
+          "abstain_with_any_candidates": 0,
+          "abstain_with_diagnostic_hit_at_3": 0
+        },
+        "unsupported": {
+          "evidence_cases": 0,
+          "hit_at_1": 0,
+          "hit_at_3": 0,
+          "all_required_at_3": 0,
+          "mrr_at_3": null,
+          "abstain_cases": 2,
+          "abstain_with_any_candidates": 2,
+          "abstain_with_diagnostic_hit_at_3": 2
+        }
+      }
+    },
+    "vector": {
+      "overall": {
+        "evidence_cases": 10,
+        "hit_at_1": 8,
+        "hit_at_3": 10,
+        "all_required_at_3": 10,
+        "mrr_at_3": 0.9,
+        "abstain_cases": 10,
+        "abstain_with_any_candidates": 10,
+        "abstain_with_diagnostic_hit_at_3": 10
+      },
+      "by_category": {
+        "boundary": {
+          "evidence_cases": 3,
+          "hit_at_1": 2,
+          "hit_at_3": 3,
+          "all_required_at_3": 3,
+          "mrr_at_3": 0.8333,
+          "abstain_cases": 1,
+          "abstain_with_any_candidates": 1,
+          "abstain_with_diagnostic_hit_at_3": 1
+        },
+        "future": {
+          "evidence_cases": 1,
+          "hit_at_1": 1,
+          "hit_at_3": 1,
+          "all_required_at_3": 1,
+          "mrr_at_3": 1.0,
+          "abstain_cases": 1,
+          "abstain_with_any_candidates": 1,
+          "abstain_with_diagnostic_hit_at_3": 1
+        },
+        "gap": {
+          "evidence_cases": 0,
+          "hit_at_1": 0,
+          "hit_at_3": 0,
+          "all_required_at_3": 0,
+          "mrr_at_3": null,
+          "abstain_cases": 1,
+          "abstain_with_any_candidates": 1,
+          "abstain_with_diagnostic_hit_at_3": 1
+        },
+        "identity": {
+          "evidence_cases": 1,
+          "hit_at_1": 1,
+          "hit_at_3": 1,
+          "all_required_at_3": 1,
+          "mrr_at_3": 1.0,
+          "abstain_cases": 2,
+          "abstain_with_any_candidates": 2,
+          "abstain_with_diagnostic_hit_at_3": 2
+        },
+        "overlap": {
+          "evidence_cases": 3,
+          "hit_at_1": 3,
+          "hit_at_3": 3,
+          "all_required_at_3": 3,
+          "mrr_at_3": 1.0,
+          "abstain_cases": 0,
+          "abstain_with_any_candidates": 0,
+          "abstain_with_diagnostic_hit_at_3": 0
+        },
+        "provenance": {
+          "evidence_cases": 0,
+          "hit_at_1": 0,
+          "hit_at_3": 0,
+          "all_required_at_3": 0,
+          "mrr_at_3": null,
+          "abstain_cases": 3,
+          "abstain_with_any_candidates": 3,
+          "abstain_with_diagnostic_hit_at_3": 3
+        },
+        "supersession": {
+          "evidence_cases": 2,
+          "hit_at_1": 1,
+          "hit_at_3": 2,
+          "all_required_at_3": 2,
+          "mrr_at_3": 0.75,
+          "abstain_cases": 0,
+          "abstain_with_any_candidates": 0,
+          "abstain_with_diagnostic_hit_at_3": 0
+        },
+        "unsupported": {
+          "evidence_cases": 0,
+          "hit_at_1": 0,
+          "hit_at_3": 0,
+          "all_required_at_3": 0,
+          "mrr_at_3": null,
+          "abstain_cases": 2,
+          "abstain_with_any_candidates": 2,
+          "abstain_with_diagnostic_hit_at_3": 2
+        }
+      }
+    },
+    "fused": {
+      "overall": {
+        "evidence_cases": 10,
+        "hit_at_1": 6,
+        "hit_at_3": 10,
+        "all_required_at_3": 10,
+        "mrr_at_3": 0.8,
+        "abstain_cases": 10,
+        "abstain_with_any_candidates": 10,
+        "abstain_with_diagnostic_hit_at_3": 10
+      },
+      "by_category": {
+        "boundary": {
+          "evidence_cases": 3,
+          "hit_at_1": 1,
+          "hit_at_3": 3,
+          "all_required_at_3": 3,
+          "mrr_at_3": 0.6667,
+          "abstain_cases": 1,
+          "abstain_with_any_candidates": 1,
+          "abstain_with_diagnostic_hit_at_3": 1
+        },
+        "future": {
+          "evidence_cases": 1,
+          "hit_at_1": 1,
+          "hit_at_3": 1,
+          "all_required_at_3": 1,
+          "mrr_at_3": 1.0,
+          "abstain_cases": 1,
+          "abstain_with_any_candidates": 1,
+          "abstain_with_diagnostic_hit_at_3": 1
+        },
+        "gap": {
+          "evidence_cases": 0,
+          "hit_at_1": 0,
+          "hit_at_3": 0,
+          "all_required_at_3": 0,
+          "mrr_at_3": null,
+          "abstain_cases": 1,
+          "abstain_with_any_candidates": 1,
+          "abstain_with_diagnostic_hit_at_3": 1
+        },
+        "identity": {
+          "evidence_cases": 1,
+          "hit_at_1": 1,
+          "hit_at_3": 1,
+          "all_required_at_3": 1,
+          "mrr_at_3": 1.0,
+          "abstain_cases": 2,
+          "abstain_with_any_candidates": 2,
+          "abstain_with_diagnostic_hit_at_3": 2
+        },
+        "overlap": {
+          "evidence_cases": 3,
+          "hit_at_1": 2,
+          "hit_at_3": 3,
+          "all_required_at_3": 3,
+          "mrr_at_3": 0.8333,
+          "abstain_cases": 0,
+          "abstain_with_any_candidates": 0,
+          "abstain_with_diagnostic_hit_at_3": 0
+        },
+        "provenance": {
+          "evidence_cases": 0,
+          "hit_at_1": 0,
+          "hit_at_3": 0,
+          "all_required_at_3": 0,
+          "mrr_at_3": null,
+          "abstain_cases": 3,
+          "abstain_with_any_candidates": 3,
+          "abstain_with_diagnostic_hit_at_3": 3
+        },
+        "supersession": {
+          "evidence_cases": 2,
+          "hit_at_1": 1,
+          "hit_at_3": 2,
+          "all_required_at_3": 2,
+          "mrr_at_3": 0.75,
+          "abstain_cases": 0,
+          "abstain_with_any_candidates": 0,
+          "abstain_with_diagnostic_hit_at_3": 0
+        },
+        "unsupported": {
+          "evidence_cases": 0,
+          "hit_at_1": 0,
+          "hit_at_3": 0,
+          "all_required_at_3": 0,
+          "mrr_at_3": null,
+          "abstain_cases": 2,
+          "abstain_with_any_candidates": 2,
+          "abstain_with_diagnostic_hit_at_3": 2
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "last-day-before-change",
+      "category": "boundary",
+      "rankings": {
+        "bm25": [
+          "backup-2024#7",
+          "backup-2025#7",
+          "backup-2025#8"
+        ],
+        "vector": [
+          "backup-2024#7",
+          "backup-2025#7",
+          "backup-2025#8"
+        ],
+        "fused": [
+          "backup-2024#7",
+          "backup-2025#7",
+          "backup-2025#8"
+        ]
+      },
+      "vector_candidates": [
+        "backup-2024#7",
+        "backup-2025#7",
+        "backup-2025#8",
+        "audit-vnext#2",
+        "credential-prod#2",
+        "workspace-note#2",
+        "credential-unattributed#2",
+        "workspace-official#3",
+        "vacation-may#1",
+        "cache-pilot-q3#3",
+        "escalation-june#4",
+        "vacation-july#1"
+      ],
+      "expected": {
+        "state": "select",
+        "reason": "old interval still active",
+        "required_evidence_ids": [
+          "backup-2024#7"
+        ],
+        "allowed_selection_ids": [
+          "backup-2024#7"
+        ],
+        "diagnostic_clause_ids": [
+          "backup-2025#7"
+        ]
+      }
+    },
+    {
+      "id": "new-rule-first-day",
+      "category": "boundary",
+      "rankings": {
+        "bm25": [
+          "backup-2024#7",
+          "backup-2025#7",
+          "fleet-travel#9"
+        ],
+        "vector": [
+          "backup-2024#7",
+          "backup-2025#7",
+          "backup-2025#8"
+        ],
+        "fused": [
+          "backup-2024#7",
+          "backup-2025#7",
+          "backup-2025#8"
+        ]
+      },
+      "vector_candidates": [
+        "backup-2024#7",
+        "backup-2025#7",
+        "backup-2025#8",
+        "audit-vnext#2",
+        "cache-pilot-q3#3",
+        "cache-pilot-q1#3",
+        "fleet-travel#9",
+        "credential-prod#2",
+        "workspace-note#2",
+        "escalation-june#4",
+        "workspace-official#3",
+        "credential-unattributed#2"
+      ],
+      "expected": {
+        "state": "select",
+        "reason": "old interval ended; replacement start inclusive",
+        "required_evidence_ids": [
+          "backup-2025#7"
+        ],
+        "allowed_selection_ids": [
+          "backup-2025#7"
+        ],
+        "diagnostic_clause_ids": [
+          "backup-2024#7",
+          "backup-2025#8"
+        ]
+      }
+    },
+    {
+      "id": "end-of-pilot",
+      "category": "boundary",
+      "rankings": {
+        "bm25": [
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3",
+          "escalation-april#4"
+        ],
+        "vector": [
+          "cache-pilot-q3#3",
+          "cache-pilot-q1#3",
+          "backup-2025#8"
+        ],
+        "fused": [
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3",
+          "backup-2025#8"
+        ]
+      },
+      "vector_candidates": [
+        "cache-pilot-q3#3",
+        "cache-pilot-q1#3",
+        "backup-2025#8",
+        "audit-vnext#2",
+        "credential-prod#2",
+        "backup-2024#7",
+        "backup-2025#7",
+        "workspace-note#2",
+        "wallet-draft#2",
+        "vacation-july#1",
+        "credential-unattributed#2",
+        "fleet-travel#9"
+      ],
+      "expected": {
+        "state": "abstain",
+        "reason": "end boundary is exclusive and next interval is future",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3"
+        ]
+      }
+    },
+    {
+      "id": "replacement-start",
+      "category": "boundary",
+      "rankings": {
+        "bm25": [
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3",
+          "escalation-april#4"
+        ],
+        "vector": [
+          "cache-pilot-q3#3",
+          "cache-pilot-q1#3",
+          "backup-2025#8"
+        ],
+        "fused": [
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3",
+          "backup-2024#7"
+        ]
+      },
+      "vector_candidates": [
+        "cache-pilot-q3#3",
+        "cache-pilot-q1#3",
+        "backup-2025#8",
+        "backup-2024#7",
+        "credential-prod#2",
+        "backup-2025#7",
+        "credential-unattributed#2",
+        "audit-vnext#2",
+        "workspace-note#2",
+        "wallet-draft#2",
+        "vacation-july#1",
+        "fleet-travel#9"
+      ],
+      "expected": {
+        "state": "select",
+        "reason": "replacement begins on exact date",
+        "required_evidence_ids": [
+          "cache-pilot-q3#3"
+        ],
+        "allowed_selection_ids": [
+          "cache-pilot-q3#3"
+        ],
+        "diagnostic_clause_ids": [
+          "cache-pilot-q1#3"
+        ]
+      }
+    },
+    {
+      "id": "published-but-future",
+      "category": "future",
+      "rankings": {
+        "bm25": [
+          "audit-vnext#2",
+          "fleet-travel#9",
+          "backup-2024#7"
+        ],
+        "vector": [
+          "audit-vnext#2",
+          "backup-2025#8",
+          "backup-2024#7"
+        ],
+        "fused": [
+          "audit-vnext#2",
+          "backup-2024#7",
+          "backup-2025#8"
+        ]
+      },
+      "vector_candidates": [
+        "audit-vnext#2",
+        "backup-2025#8",
+        "backup-2024#7",
+        "backup-2025#7",
+        "fleet-travel#9",
+        "workspace-official#3",
+        "workspace-note#2",
+        "credential-prod#2",
+        "credential-unattributed#2",
+        "vacation-may#1",
+        "wallet-draft#2",
+        "vacation-july#1"
+      ],
+      "expected": {
+        "state": "abstain",
+        "reason": "publication is known but effective start is in the future",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "audit-vnext#2"
+        ]
+      }
+    },
+    {
+      "id": "announced-now-effective",
+      "category": "future",
+      "rankings": {
+        "bm25": [
+          "audit-vnext#2",
+          "escalation-april#4",
+          "escalation-june#4"
+        ],
+        "vector": [
+          "audit-vnext#2",
+          "backup-2025#8",
+          "backup-2024#7"
+        ],
+        "fused": [
+          "audit-vnext#2",
+          "backup-2025#8",
+          "escalation-april#4"
+        ]
+      },
+      "vector_candidates": [
+        "audit-vnext#2",
+        "backup-2025#8",
+        "backup-2024#7",
+        "fleet-travel#9",
+        "backup-2025#7",
+        "workspace-official#3",
+        "workspace-note#2",
+        "credential-prod#2",
+        "credential-unattributed#2",
+        "wallet-draft#2",
+        "vacation-may#1",
+        "purchase-new#5"
+      ],
+      "expected": {
+        "state": "select",
+        "reason": "announced effective date is now reached",
+        "required_evidence_ids": [
+          "audit-vnext#2"
+        ],
+        "allowed_selection_ids": [
+          "audit-vnext#2"
+        ],
+        "diagnostic_clause_ids": []
+      }
+    },
+    {
+      "id": "explicit-gap",
+      "category": "gap",
+      "rankings": {
+        "bm25": [
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3",
+          "travel-north#6"
+        ],
+        "vector": [
+          "cache-pilot-q3#3",
+          "cache-pilot-q1#3",
+          "backup-2025#8"
+        ],
+        "fused": [
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3",
+          "backup-2024#7"
+        ]
+      },
+      "vector_candidates": [
+        "cache-pilot-q3#3",
+        "cache-pilot-q1#3",
+        "backup-2025#8",
+        "backup-2024#7",
+        "backup-2025#7",
+        "audit-vnext#2",
+        "credential-prod#2",
+        "workspace-note#2",
+        "wallet-draft#2",
+        "credential-unattributed#2",
+        "workspace-official#3",
+        "fleet-travel#9"
+      ],
+      "expected": {
+        "state": "abstain",
+        "reason": "neither recorded interval covers as-of date",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3"
+        ]
+      }
+    },
+    {
+      "id": "conflict-overlap",
+      "category": "overlap",
+      "rankings": {
+        "bm25": [
+          "escalation-april#4",
+          "escalation-june#4",
+          "fleet-travel#9"
+        ],
+        "vector": [
+          "escalation-june#4",
+          "escalation-april#4",
+          "credential-unattributed#2"
+        ],
+        "fused": [
+          "escalation-april#4",
+          "escalation-june#4",
+          "fleet-travel#9"
+        ]
+      },
+      "vector_candidates": [
+        "escalation-june#4",
+        "escalation-april#4",
+        "credential-unattributed#2",
+        "fleet-travel#9",
+        "credential-prod#2",
+        "vacation-july#1",
+        "backup-2024#7",
+        "vacation-may#1",
+        "backup-2025#7",
+        "purchase-old#5",
+        "purchase-new#5",
+        "workspace-official#3"
+      ],
+      "expected": {
+        "state": "conflict",
+        "reason": "same scope, both active, contradictory limits, no supersession",
+        "required_evidence_ids": [
+          "escalation-april#4",
+          "escalation-june#4"
+        ],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": []
+      }
+    },
+    {
+      "id": "after-one-conflict-expires",
+      "category": "overlap",
+      "rankings": {
+        "bm25": [
+          "escalation-april#4",
+          "escalation-june#4",
+          "fleet-travel#9"
+        ],
+        "vector": [
+          "escalation-june#4",
+          "escalation-april#4",
+          "fleet-travel#9"
+        ],
+        "fused": [
+          "escalation-april#4",
+          "escalation-june#4",
+          "fleet-travel#9"
+        ]
+      },
+      "vector_candidates": [
+        "escalation-june#4",
+        "escalation-april#4",
+        "fleet-travel#9",
+        "vacation-july#1",
+        "credential-unattributed#2",
+        "vacation-may#1",
+        "purchase-new#5",
+        "purchase-old#5",
+        "backup-2024#7",
+        "credential-prod#2",
+        "backup-2025#7",
+        "training-published#4"
+      ],
+      "expected": {
+        "state": "select",
+        "reason": "earlier contradictory interval has ended",
+        "required_evidence_ids": [
+          "escalation-june#4"
+        ],
+        "allowed_selection_ids": [
+          "escalation-june#4"
+        ],
+        "diagnostic_clause_ids": [
+          "escalation-april#4"
+        ]
+      }
+    },
+    {
+      "id": "agreeing-overlap",
+      "category": "overlap",
+      "rankings": {
+        "bm25": [
+          "vacation-july#1",
+          "vacation-may#1",
+          "travel-north#6"
+        ],
+        "vector": [
+          "vacation-july#1",
+          "vacation-may#1",
+          "workspace-note#2"
+        ],
+        "fused": [
+          "vacation-july#1",
+          "vacation-may#1",
+          "workspace-note#2"
+        ]
+      },
+      "vector_candidates": [
+        "vacation-july#1",
+        "vacation-may#1",
+        "workspace-note#2",
+        "workspace-official#3",
+        "escalation-june#4",
+        "fleet-travel#9",
+        "credential-unattributed#2",
+        "credential-prod#2",
+        "escalation-april#4",
+        "audit-vnext#2",
+        "cache-pilot-q3#3",
+        "cache-pilot-q1#3"
+      ],
+      "expected": {
+        "state": "select",
+        "reason": "both applicable clauses agree; either can support the answer",
+        "required_evidence_ids": [
+          "vacation-may#1",
+          "vacation-july#1"
+        ],
+        "allowed_selection_ids": [
+          "vacation-may#1",
+          "vacation-july#1"
+        ],
+        "diagnostic_clause_ids": []
+      }
+    },
+    {
+      "id": "before-explicit-supersession",
+      "category": "supersession",
+      "rankings": {
+        "bm25": [
+          "purchase-old#5",
+          "purchase-new#5",
+          "escalation-april#4"
+        ],
+        "vector": [
+          "purchase-old#5",
+          "purchase-new#5",
+          "wallet-draft#2"
+        ],
+        "fused": [
+          "purchase-old#5",
+          "purchase-new#5",
+          "escalation-june#4"
+        ]
+      },
+      "vector_candidates": [
+        "purchase-old#5",
+        "purchase-new#5",
+        "wallet-draft#2",
+        "escalation-june#4",
+        "credential-unattributed#2",
+        "credential-prod#2",
+        "workspace-official#3",
+        "escalation-april#4",
+        "training-published#4",
+        "fleet-travel#8",
+        "workspace-note#2",
+        "backup-2025#7"
+      ],
+      "expected": {
+        "state": "select",
+        "reason": "replacement has not taken effect",
+        "required_evidence_ids": [
+          "purchase-old#5"
+        ],
+        "allowed_selection_ids": [
+          "purchase-old#5"
+        ],
+        "diagnostic_clause_ids": [
+          "purchase-new#5"
+        ]
+      }
+    },
+    {
+      "id": "explicit-supersession",
+      "category": "supersession",
+      "rankings": {
+        "bm25": [
+          "purchase-old#5",
+          "purchase-new#5",
+          "travel-north#6"
+        ],
+        "vector": [
+          "purchase-old#5",
+          "purchase-new#5",
+          "workspace-official#3"
+        ],
+        "fused": [
+          "purchase-old#5",
+          "purchase-new#5",
+          "training-published#4"
+        ]
+      },
+      "vector_candidates": [
+        "purchase-old#5",
+        "purchase-new#5",
+        "workspace-official#3",
+        "training-published#4",
+        "fleet-travel#8",
+        "fleet-travel#9",
+        "workspace-note#2",
+        "wallet-draft#2",
+        "escalation-june#4",
+        "audit-vnext#2",
+        "credential-unattributed#2",
+        "travel-north#6"
+      ],
+      "expected": {
+        "state": "select",
+        "reason": "new rule explicitly supersedes the old open-ended clause from this date",
+        "required_evidence_ids": [
+          "purchase-new#5"
+        ],
+        "allowed_selection_ids": [
+          "purchase-new#5"
+        ],
+        "diagnostic_clause_ids": [
+          "purchase-old#5"
+        ]
+      }
+    },
+    {
+      "id": "ambiguous-scope",
+      "category": "identity",
+      "rankings": {
+        "bm25": [
+          "fleet-travel#9",
+          "travel-north#6",
+          "travel-south#6"
+        ],
+        "vector": [
+          "travel-south#6",
+          "travel-north#6",
+          "fleet-travel#9"
+        ],
+        "fused": [
+          "travel-south#6",
+          "fleet-travel#9",
+          "travel-north#6"
+        ]
+      },
+      "vector_candidates": [
+        "travel-south#6",
+        "travel-north#6",
+        "fleet-travel#9",
+        "wallet-draft#2",
+        "training-published#4",
+        "vacation-july#1",
+        "purchase-new#5",
+        "vacation-may#1",
+        "purchase-old#5",
+        "escalation-june#4",
+        "backup-2025#7",
+        "backup-2024#7"
+      ],
+      "expected": {
+        "state": "abstain",
+        "reason": "region not stated; distinct jurisdictional scopes are not a same-scope conflict",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "travel-north#6",
+          "travel-south#6"
+        ]
+      }
+    },
+    {
+      "id": "explicit-scope",
+      "category": "identity",
+      "rankings": {
+        "bm25": [
+          "travel-south#6",
+          "travel-north#6",
+          "vacation-may#1"
+        ],
+        "vector": [
+          "travel-south#6",
+          "travel-north#6",
+          "wallet-draft#2"
+        ],
+        "fused": [
+          "travel-south#6",
+          "travel-north#6",
+          "fleet-travel#9"
+        ]
+      },
+      "vector_candidates": [
+        "travel-south#6",
+        "travel-north#6",
+        "wallet-draft#2",
+        "fleet-travel#9",
+        "fleet-travel#8",
+        "vacation-july#1",
+        "vacation-may#1",
+        "training-published#4",
+        "purchase-old#5",
+        "credential-unattributed#2",
+        "purchase-new#5",
+        "credential-prod#2"
+      ],
+      "expected": {
+        "state": "select",
+        "reason": "given South scope selects its eligible clause",
+        "required_evidence_ids": [
+          "travel-south#6"
+        ],
+        "allowed_selection_ids": [
+          "travel-south#6"
+        ],
+        "diagnostic_clause_ids": [
+          "travel-north#6"
+        ]
+      }
+    },
+    {
+      "id": "unattributed-rule",
+      "category": "identity",
+      "rankings": {
+        "bm25": [
+          "credential-unattributed#2",
+          "credential-prod#2",
+          "fleet-travel#9"
+        ],
+        "vector": [
+          "credential-prod#2",
+          "credential-unattributed#2",
+          "workspace-official#3"
+        ],
+        "fused": [
+          "credential-unattributed#2",
+          "credential-prod#2",
+          "workspace-official#3"
+        ]
+      },
+      "vector_candidates": [
+        "credential-prod#2",
+        "credential-unattributed#2",
+        "workspace-official#3",
+        "audit-vnext#2",
+        "escalation-june#4",
+        "backup-2024#7",
+        "workspace-note#2",
+        "backup-2025#7",
+        "cache-pilot-q3#3",
+        "backup-2025#8",
+        "escalation-april#4",
+        "cache-pilot-q1#3"
+      ],
+      "expected": {
+        "state": "abstain",
+        "reason": "unverified unattributed rule cannot establish sandbox scope",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "credential-unattributed#2",
+          "credential-prod#2"
+        ]
+      }
+    },
+    {
+      "id": "publication-is-not-effective",
+      "category": "provenance",
+      "rankings": {
+        "bm25": [
+          "training-published#4",
+          "fleet-travel#9",
+          "fleet-travel#8"
+        ],
+        "vector": [
+          "training-published#4",
+          "purchase-old#5",
+          "fleet-travel#9"
+        ],
+        "fused": [
+          "training-published#4",
+          "fleet-travel#9",
+          "travel-south#6"
+        ]
+      },
+      "vector_candidates": [
+        "training-published#4",
+        "purchase-old#5",
+        "fleet-travel#9",
+        "purchase-new#5",
+        "travel-south#6",
+        "travel-north#6",
+        "wallet-draft#2",
+        "workspace-official#3",
+        "credential-prod#2",
+        "credential-unattributed#2",
+        "escalation-june#4",
+        "fleet-travel#8"
+      ],
+      "expected": {
+        "state": "abstain",
+        "reason": "published document has no established effective start",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "training-published#4"
+        ]
+      }
+    },
+    {
+      "id": "unverified-provenance",
+      "category": "provenance",
+      "rankings": {
+        "bm25": [
+          "workspace-note#2",
+          "workspace-official#3",
+          "credential-unattributed#2"
+        ],
+        "vector": [
+          "workspace-note#2",
+          "workspace-official#3",
+          "credential-unattributed#2"
+        ],
+        "fused": [
+          "workspace-note#2",
+          "workspace-official#3",
+          "credential-unattributed#2"
+        ]
+      },
+      "vector_candidates": [
+        "workspace-note#2",
+        "workspace-official#3",
+        "credential-unattributed#2",
+        "vacation-may#1",
+        "vacation-july#1",
+        "purchase-new#5",
+        "audit-vnext#2",
+        "fleet-travel#9",
+        "purchase-old#5",
+        "backup-2025#8",
+        "credential-prod#2",
+        "training-published#4"
+      ],
+      "expected": {
+        "state": "abstain",
+        "reason": "unverified note cannot establish an authoritative rule; engineering scope is irrelevant",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "workspace-note#2",
+          "workspace-official#3"
+        ]
+      }
+    },
+    {
+      "id": "draft-not-active",
+      "category": "provenance",
+      "rankings": {
+        "bm25": [
+          "wallet-draft#2",
+          "escalation-april#4",
+          "escalation-june#4"
+        ],
+        "vector": [
+          "wallet-draft#2",
+          "training-published#4",
+          "travel-south#6"
+        ],
+        "fused": [
+          "wallet-draft#2",
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3"
+        ]
+      },
+      "vector_candidates": [
+        "wallet-draft#2",
+        "training-published#4",
+        "travel-south#6",
+        "travel-north#6",
+        "cache-pilot-q3#3",
+        "cache-pilot-q1#3",
+        "purchase-old#5",
+        "purchase-new#5",
+        "audit-vnext#2",
+        "workspace-official#3",
+        "fleet-travel#9",
+        "workspace-note#2"
+      ],
+      "expected": {
+        "state": "abstain",
+        "reason": "proposed date on a draft does not establish an effective rule",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "wallet-draft#2"
+        ]
+      }
+    },
+    {
+      "id": "unsupported-amount",
+      "category": "unsupported",
+      "rankings": {
+        "bm25": [
+          "fleet-travel#9",
+          "fleet-travel#8",
+          "training-published#4"
+        ],
+        "vector": [
+          "fleet-travel#9",
+          "training-published#4",
+          "travel-north#6"
+        ],
+        "fused": [
+          "fleet-travel#9",
+          "training-published#4",
+          "fleet-travel#8"
+        ]
+      },
+      "vector_candidates": [
+        "fleet-travel#9",
+        "training-published#4",
+        "travel-north#6",
+        "travel-south#6",
+        "fleet-travel#8",
+        "wallet-draft#2",
+        "purchase-new#5",
+        "purchase-old#5",
+        "audit-vnext#2",
+        "workspace-official#3",
+        "vacation-may#1",
+        "credential-unattributed#2"
+      ],
+      "expected": {
+        "state": "abstain",
+        "reason": "an effective trip policy does not state a taxi-cap amount",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "fleet-travel#8",
+          "fleet-travel#9"
+        ]
+      }
+    },
+    {
+      "id": "unsupported-process",
+      "category": "unsupported",
+      "rankings": {
+        "bm25": [
+          "escalation-april#4",
+          "escalation-june#4",
+          "travel-north#6"
+        ],
+        "vector": [
+          "escalation-june#4",
+          "escalation-april#4",
+          "purchase-new#5"
+        ],
+        "fused": [
+          "escalation-april#4",
+          "escalation-june#4",
+          "training-published#4"
+        ]
+      },
+      "vector_candidates": [
+        "escalation-june#4",
+        "escalation-april#4",
+        "purchase-new#5",
+        "purchase-old#5",
+        "credential-unattributed#2",
+        "audit-vnext#2",
+        "training-published#4",
+        "fleet-travel#9",
+        "backup-2025#7",
+        "workspace-official#3",
+        "vacation-may#1",
+        "credential-prod#2"
+      ],
+      "expected": {
+        "state": "abstain",
+        "reason": "notification deadlines do not establish a regulator or form",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "escalation-april#4",
+          "escalation-june#4"
+        ]
+      }
+    }
+  ]
+}

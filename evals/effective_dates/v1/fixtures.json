@@ -1,0 +1,701 @@
+{
+  "dataset": "lexara-effective-dates-v1",
+  "source": "synthetic",
+  "clauses": [
+    {
+      "id": "backup-2024#7",
+      "document": "backup-2024.txt",
+      "policy_id": "backup-retention",
+      "scope": "core",
+      "section": "§ 7",
+      "text": "For core disaster recovery, keep automated backups for seven days.",
+      "document_date": null,
+      "effective_from": "2024-10-01",
+      "effective_until_exclusive": "2025-04-01",
+      "explicit_header": "Effective 2024-10-01 until, but not including, 2025-04-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "backup-2025#7",
+      "document": "backup-2025.txt",
+      "policy_id": "backup-retention",
+      "scope": "core",
+      "section": "§ 7",
+      "text": "For core disaster recovery, keep automated backups for thirty days.",
+      "document_date": null,
+      "effective_from": "2025-04-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-04-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "backup-2025#8",
+      "document": "backup-2025.txt",
+      "policy_id": "backup-retention",
+      "scope": "core",
+      "section": "§ 8",
+      "text": "Keep application logs for fourteen days. Logs are not automated backups.",
+      "document_date": null,
+      "effective_from": "2025-04-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-04-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "audit-vnext#2",
+      "document": "audit-vnext.txt",
+      "policy_id": "audit-download",
+      "scope": "analytics",
+      "section": "§ 2",
+      "text": "Retain downloadable audit exports for ten days.",
+      "document_date": "2025-10-12",
+      "effective_from": "2025-12-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Published 2025-10-12. Effective 2025-12-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "cache-pilot-q1#3",
+      "document": "cache-pilot-q1.txt",
+      "policy_id": "event-cache",
+      "scope": "analytics",
+      "section": "§ 3",
+      "text": "Delete pilot event cache after two days.",
+      "document_date": null,
+      "effective_from": "2025-01-01",
+      "effective_until_exclusive": "2025-04-01",
+      "explicit_header": "Effective 2025-01-01 until, but not including, 2025-04-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "cache-pilot-q3#3",
+      "document": "cache-pilot-q3.txt",
+      "policy_id": "event-cache",
+      "scope": "analytics",
+      "section": "§ 3",
+      "text": "Delete pilot event cache after seven days.",
+      "document_date": null,
+      "effective_from": "2025-07-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-07-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "escalation-april#4",
+      "document": "escalation-april.txt",
+      "policy_id": "incident-response",
+      "scope": "payments",
+      "section": "§ 4",
+      "text": "During a payment outage the on-call engineer must notify duty management within ten minutes.",
+      "document_date": null,
+      "effective_from": "2025-04-01",
+      "effective_until_exclusive": "2025-08-01",
+      "explicit_header": "Effective 2025-04-01 until, but not including, 2025-08-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "escalation-june#4",
+      "document": "escalation-june.txt",
+      "policy_id": "incident-response",
+      "scope": "payments",
+      "section": "§ 4",
+      "text": "During a payment outage the on-call engineer must notify duty management within twenty minutes.",
+      "document_date": null,
+      "effective_from": "2025-06-01",
+      "effective_until_exclusive": "2025-09-01",
+      "explicit_header": "Effective 2025-06-01 until, but not including, 2025-09-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "vacation-may#1",
+      "document": "vacation-may.txt",
+      "policy_id": "planned-leave",
+      "scope": "research",
+      "section": "§ 1",
+      "text": "Submit planned annual leave to your manager at least ten days before the first day off.",
+      "document_date": null,
+      "effective_from": "2025-05-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-05-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "vacation-july#1",
+      "document": "vacation-july.txt",
+      "policy_id": "planned-leave",
+      "scope": "research",
+      "section": "§ 1",
+      "text": "For planned annual leave, give your manager notice at least ten days before your first day off.",
+      "document_date": null,
+      "effective_from": "2025-07-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-07-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "purchase-old#5",
+      "document": "purchase-old.txt",
+      "policy_id": "purchase-approval",
+      "scope": "operations",
+      "section": "§ 5",
+      "text": "Operations equipment purchases over $200 require director approval.",
+      "document_date": null,
+      "effective_from": "2025-01-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-01-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "purchase-new#5",
+      "document": "purchase-new.txt",
+      "policy_id": "purchase-approval",
+      "scope": "operations",
+      "section": "§ 5",
+      "text": "Operations equipment purchases over $500 require director approval.",
+      "document_date": null,
+      "effective_from": "2025-07-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-07-01. Supersedes purchase-old § 5 from this date.",
+      "provenance": "official",
+      "supersedes": [
+        "purchase-old#5"
+      ]
+    },
+    {
+      "id": "credential-unattributed#2",
+      "document": "credential-unattributed.txt",
+      "policy_id": null,
+      "scope": null,
+      "section": "§ 2",
+      "text": "Temporary contractor access should close after twenty-four hours.",
+      "document_date": null,
+      "effective_from": "2025-02-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-02-01. No policy ID, owning team, or scope stated.",
+      "provenance": "unverified",
+      "supersedes": []
+    },
+    {
+      "id": "credential-prod#2",
+      "document": "credential-prod.txt",
+      "policy_id": "contractor-access",
+      "scope": "production",
+      "section": "§ 2",
+      "text": "Temporary credentials for production contractors expire after forty-eight hours.",
+      "document_date": null,
+      "effective_from": "2025-03-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-03-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "travel-north#6",
+      "document": "travel-north.txt",
+      "policy_id": "trip-meals",
+      "scope": "north-region",
+      "section": "§ 6",
+      "text": "Reimburse employee meal costs up to $45 per day for trips in the North region.",
+      "document_date": null,
+      "effective_from": "2025-01-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-01-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "travel-south#6",
+      "document": "travel-south.txt",
+      "policy_id": "trip-meals",
+      "scope": "south-region",
+      "section": "§ 6",
+      "text": "Reimburse employee meal costs up to $65 per day for trips in the South region.",
+      "document_date": null,
+      "effective_from": "2025-01-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-01-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "training-published#4",
+      "document": "training-published.txt",
+      "policy_id": "certification-reimbursement",
+      "scope": "support",
+      "section": "§ 4",
+      "text": "Reimburse support staff up to $180 for certification fees.",
+      "document_date": "2025-02-10",
+      "effective_from": null,
+      "effective_until_exclusive": null,
+      "explicit_header": "Published 2025-02-10. No effective date printed.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "workspace-note#2",
+      "document": "workspace-note.txt",
+      "policy_id": "access-review",
+      "scope": "research",
+      "section": "§ 2",
+      "text": "Have research workspace owners review access every month.",
+      "document_date": null,
+      "effective_from": "2025-02-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-02-01.",
+      "provenance": "unverified",
+      "supersedes": []
+    },
+    {
+      "id": "workspace-official#3",
+      "document": "workspace-official.txt",
+      "policy_id": "access-review",
+      "scope": "engineering",
+      "section": "§ 3",
+      "text": "Have engineering workspace owners review access quarterly.",
+      "document_date": null,
+      "effective_from": "2025-01-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-01-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "fleet-travel#8",
+      "document": "fleet-travel.txt",
+      "policy_id": "company-travel",
+      "scope": "field",
+      "section": "§ 8",
+      "text": "Field staff must book ground transportation through the fleet desk.",
+      "document_date": null,
+      "effective_from": "2025-01-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-01-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "fleet-travel#9",
+      "document": "fleet-travel.txt",
+      "policy_id": "company-travel",
+      "scope": "field",
+      "section": "§ 9",
+      "text": "Field staff must submit all trip reimbursement receipts within seven days of completing a trip.",
+      "document_date": null,
+      "effective_from": "2025-01-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Effective 2025-01-01.",
+      "provenance": "official",
+      "supersedes": []
+    },
+    {
+      "id": "wallet-draft#2",
+      "document": "wallet-draft.txt",
+      "policy_id": "expense-wallet",
+      "scope": "sales",
+      "section": "§ 2",
+      "text": "Wallet debit cards for sales events are capped at $300 per day.",
+      "document_date": null,
+      "effective_from": "2025-05-01",
+      "effective_until_exclusive": null,
+      "explicit_header": "Proposed effective date 2025-05-01. Draft for comment.",
+      "provenance": "draft",
+      "supersedes": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "last-day-before-change",
+      "category": "boundary",
+      "as_of": "2025-03-31",
+      "policy_id": "backup-retention",
+      "scope": "core",
+      "question": "On March 31, 2025, how long should we retain core automated backups?",
+      "expected": {
+        "state": "select",
+        "reason": "old interval still active",
+        "required_evidence_ids": [
+          "backup-2024#7"
+        ],
+        "allowed_selection_ids": [
+          "backup-2024#7"
+        ],
+        "diagnostic_clause_ids": [
+          "backup-2025#7"
+        ]
+      }
+    },
+    {
+      "id": "new-rule-first-day",
+      "category": "boundary",
+      "as_of": "2025-04-01",
+      "policy_id": "backup-retention",
+      "scope": "core",
+      "question": "As of April 1, 2025, how long do we keep core recovery snapshots?",
+      "expected": {
+        "state": "select",
+        "reason": "old interval ended; replacement start inclusive",
+        "required_evidence_ids": [
+          "backup-2025#7"
+        ],
+        "allowed_selection_ids": [
+          "backup-2025#7"
+        ],
+        "diagnostic_clause_ids": [
+          "backup-2024#7",
+          "backup-2025#8"
+        ]
+      }
+    },
+    {
+      "id": "end-of-pilot",
+      "category": "boundary",
+      "as_of": "2025-04-01",
+      "policy_id": "event-cache",
+      "scope": "analytics",
+      "question": "On April 1, 2025, what retention applies to analytics pilot event cache?",
+      "expected": {
+        "state": "abstain",
+        "reason": "end boundary is exclusive and next interval is future",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3"
+        ]
+      }
+    },
+    {
+      "id": "replacement-start",
+      "category": "boundary",
+      "as_of": "2025-07-01",
+      "policy_id": "event-cache",
+      "scope": "analytics",
+      "question": "How long can analytics keep the pilot event cache on July 1, 2025?",
+      "expected": {
+        "state": "select",
+        "reason": "replacement begins on exact date",
+        "required_evidence_ids": [
+          "cache-pilot-q3#3"
+        ],
+        "allowed_selection_ids": [
+          "cache-pilot-q3#3"
+        ],
+        "diagnostic_clause_ids": [
+          "cache-pilot-q1#3"
+        ]
+      }
+    },
+    {
+      "id": "published-but-future",
+      "category": "future",
+      "as_of": "2025-11-30",
+      "policy_id": "audit-download",
+      "scope": "analytics",
+      "question": "As of November 30, 2025, how long must analytics keep downloadable audit exports?",
+      "expected": {
+        "state": "abstain",
+        "reason": "publication is known but effective start is in the future",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "audit-vnext#2"
+        ]
+      }
+    },
+    {
+      "id": "announced-now-effective",
+      "category": "future",
+      "as_of": "2025-12-01",
+      "policy_id": "audit-download",
+      "scope": "analytics",
+      "question": "How long does analytics retain downloadable audit exports on December 1, 2025?",
+      "expected": {
+        "state": "select",
+        "reason": "announced effective date is now reached",
+        "required_evidence_ids": [
+          "audit-vnext#2"
+        ],
+        "allowed_selection_ids": [
+          "audit-vnext#2"
+        ],
+        "diagnostic_clause_ids": []
+      }
+    },
+    {
+      "id": "explicit-gap",
+      "category": "gap",
+      "as_of": "2025-05-12",
+      "policy_id": "event-cache",
+      "scope": "analytics",
+      "question": "What is event-cache retention for the analytics pilot in May 2025?",
+      "expected": {
+        "state": "abstain",
+        "reason": "neither recorded interval covers as-of date",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "cache-pilot-q1#3",
+          "cache-pilot-q3#3"
+        ]
+      }
+    },
+    {
+      "id": "conflict-overlap",
+      "category": "overlap",
+      "as_of": "2025-07-14",
+      "policy_id": "incident-response",
+      "scope": "payments",
+      "question": "How soon must the on-call engineer notify duty management about a payments outage on July 14, 2025?",
+      "expected": {
+        "state": "conflict",
+        "reason": "same scope, both active, contradictory limits, no supersession",
+        "required_evidence_ids": [
+          "escalation-april#4",
+          "escalation-june#4"
+        ],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": []
+      }
+    },
+    {
+      "id": "after-one-conflict-expires",
+      "category": "overlap",
+      "as_of": "2025-08-01",
+      "policy_id": "incident-response",
+      "scope": "payments",
+      "question": "For a payment outage on August 1, 2025, how fast must duty management be notified?",
+      "expected": {
+        "state": "select",
+        "reason": "earlier contradictory interval has ended",
+        "required_evidence_ids": [
+          "escalation-june#4"
+        ],
+        "allowed_selection_ids": [
+          "escalation-june#4"
+        ],
+        "diagnostic_clause_ids": [
+          "escalation-april#4"
+        ]
+      }
+    },
+    {
+      "id": "agreeing-overlap",
+      "category": "overlap",
+      "as_of": "2025-07-21",
+      "policy_id": "planned-leave",
+      "scope": "research",
+      "question": "What notice does a research employee give their manager for annual leave in July 2025?",
+      "expected": {
+        "state": "select",
+        "reason": "both applicable clauses agree; either can support the answer",
+        "required_evidence_ids": [
+          "vacation-may#1",
+          "vacation-july#1"
+        ],
+        "allowed_selection_ids": [
+          "vacation-may#1",
+          "vacation-july#1"
+        ],
+        "diagnostic_clause_ids": []
+      }
+    },
+    {
+      "id": "before-explicit-supersession",
+      "category": "supersession",
+      "as_of": "2025-06-30",
+      "policy_id": "purchase-approval",
+      "scope": "operations",
+      "question": "Which operations equipment purchase amount requires sign-off on June 30, 2025?",
+      "expected": {
+        "state": "select",
+        "reason": "replacement has not taken effect",
+        "required_evidence_ids": [
+          "purchase-old#5"
+        ],
+        "allowed_selection_ids": [
+          "purchase-old#5"
+        ],
+        "diagnostic_clause_ids": [
+          "purchase-new#5"
+        ]
+      }
+    },
+    {
+      "id": "explicit-supersession",
+      "category": "supersession",
+      "as_of": "2025-07-01",
+      "policy_id": "purchase-approval",
+      "scope": "operations",
+      "question": "For operations in July 2025, above what spend do equipment purchases need director approval?",
+      "expected": {
+        "state": "select",
+        "reason": "new rule explicitly supersedes the old open-ended clause from this date",
+        "required_evidence_ids": [
+          "purchase-new#5"
+        ],
+        "allowed_selection_ids": [
+          "purchase-new#5"
+        ],
+        "diagnostic_clause_ids": [
+          "purchase-old#5"
+        ]
+      }
+    },
+    {
+      "id": "ambiguous-scope",
+      "category": "identity",
+      "as_of": "2025-05-05",
+      "policy_id": "trip-meals",
+      "scope": null,
+      "question": "What daily meal reimbursement limit applies to my trip as of May 5, 2025?",
+      "expected": {
+        "state": "abstain",
+        "reason": "region not stated; distinct jurisdictional scopes are not a same-scope conflict",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "travel-north#6",
+          "travel-south#6"
+        ]
+      }
+    },
+    {
+      "id": "explicit-scope",
+      "category": "identity",
+      "as_of": "2025-05-05",
+      "policy_id": "trip-meals",
+      "scope": "south-region",
+      "question": "What meal cap applies to an employee trip to the South region on May 5, 2025?",
+      "expected": {
+        "state": "select",
+        "reason": "given South scope selects its eligible clause",
+        "required_evidence_ids": [
+          "travel-south#6"
+        ],
+        "allowed_selection_ids": [
+          "travel-south#6"
+        ],
+        "diagnostic_clause_ids": [
+          "travel-north#6"
+        ]
+      }
+    },
+    {
+      "id": "unattributed-rule",
+      "category": "identity",
+      "as_of": "2025-05-05",
+      "policy_id": "contractor-access",
+      "scope": "sandbox",
+      "question": "When does temporary sandbox contractor access expire as of May 5, 2025?",
+      "expected": {
+        "state": "abstain",
+        "reason": "unverified unattributed rule cannot establish sandbox scope",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "credential-unattributed#2",
+          "credential-prod#2"
+        ]
+      }
+    },
+    {
+      "id": "publication-is-not-effective",
+      "category": "provenance",
+      "as_of": "2025-03-20",
+      "policy_id": "certification-reimbursement",
+      "scope": "support",
+      "question": "Can support staff use the $180 certification reimbursement on March 20, 2025?",
+      "expected": {
+        "state": "abstain",
+        "reason": "published document has no established effective start",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "training-published#4"
+        ]
+      }
+    },
+    {
+      "id": "unverified-provenance",
+      "category": "provenance",
+      "as_of": "2025-04-01",
+      "policy_id": "access-review",
+      "scope": "research",
+      "question": "Is monthly research workspace access review required on April 1, 2025?",
+      "expected": {
+        "state": "abstain",
+        "reason": "unverified note cannot establish an authoritative rule; engineering scope is irrelevant",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "workspace-note#2",
+          "workspace-official#3"
+        ]
+      }
+    },
+    {
+      "id": "draft-not-active",
+      "category": "provenance",
+      "as_of": "2025-06-01",
+      "policy_id": "expense-wallet",
+      "scope": "sales",
+      "question": "What's the daily sales event wallet debit-card cap on June 1, 2025?",
+      "expected": {
+        "state": "abstain",
+        "reason": "proposed date on a draft does not establish an effective rule",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "wallet-draft#2"
+        ]
+      }
+    },
+    {
+      "id": "unsupported-amount",
+      "category": "unsupported",
+      "as_of": "2025-05-05",
+      "policy_id": "company-travel",
+      "scope": "field",
+      "question": "As of May 5, what's the USD daily taxi reimbursement cap for field staff?",
+      "expected": {
+        "state": "abstain",
+        "reason": "an effective trip policy does not state a taxi-cap amount",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "fleet-travel#8",
+          "fleet-travel#9"
+        ]
+      }
+    },
+    {
+      "id": "unsupported-process",
+      "category": "unsupported",
+      "as_of": "2025-05-05",
+      "policy_id": "incident-response",
+      "scope": "payments",
+      "question": "Which incident form does payments use to file a regulatory outage report in May 2025?",
+      "expected": {
+        "state": "abstain",
+        "reason": "notification deadlines do not establish a regulator or form",
+        "required_evidence_ids": [],
+        "allowed_selection_ids": [],
+        "diagnostic_clause_ids": [
+          "escalation-april#4",
+          "escalation-june#4"
+        ]
+      }
+    }
+  ]
+}
