@@ -71,3 +71,5 @@ npm run lint
 npm test
 npm run build
 ```
+
+For the read-only production revision check and rollout limits, see [release verification](docs/release-verification.md).

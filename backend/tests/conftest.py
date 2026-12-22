@@ -6,14 +6,22 @@ loaded first by pytest, so the os.environ assignment here takes effect before
 conftest imports any app code.
 """
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-os.environ.setdefault("DATABASE_URL", "sqlite:///./test_rag.db")
-os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-tests-only-32c")
-os.environ["OPENAI_API_KEY"] = ""
-os.environ["R2_ENDPOINT_URL"] = ""
-os.environ["R2_ACCESS_KEY_ID"] = ""
-os.environ["R2_SECRET_ACCESS_KEY"] = ""
-os.environ["R2_BUCKET_NAME"] = ""
+# Never inherit a developer's database or outbound provider settings. The
+# private directory is cleaned on process exit; concurrent runs do not collide.
+_TEST_STATE = TemporaryDirectory(prefix="lexara-pytest-")
+TEST_DB_URL = f"sqlite:///{Path(_TEST_STATE.name) / 'rag.db'}"
+os.environ["DATABASE_URL"] = TEST_DB_URL
+os.environ["JWT_SECRET_KEY"] = "test-secret-key-for-tests-only-32c"
+os.environ["UPLOADS_DATA_DIR"] = str(Path(_TEST_STATE.name) / "uploads")
+for _external_setting in (
+    "OPENAI_API_KEY", "R2_ENDPOINT_URL", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY",
+    "R2_BUCKET_NAME", "REDIS_URL", "SENTRY_DSN", "TAVILY_API_KEY", "RESEND_API_KEY",
+    "PADDLE_API_KEY", "PADDLE_WEBHOOK_SECRET", "KOREAN_LAW_API_KEY",
+):
+    os.environ[_external_setting] = ""
 
 # Make PostgreSQL-specific column types work transparently with SQLite.
 # Must happen before app.db.models is first imported.
@@ -52,18 +60,15 @@ from app.core.dependencies import get_db, get_runtime
 from app.core.runtime import AppRuntime
 from app.core.auth import get_current_user
 
-TEST_DB_URL = "sqlite:///./test_rag.db"
-
 
 @pytest.fixture(scope="session")
 def engine():
     eng = create_engine(TEST_DB_URL, connect_args={"check_same_thread": False})
     Base.metadata.create_all(eng)
-    yield eng
-    Base.metadata.drop_all(eng)
-    eng.dispose()
-    if os.path.exists("test_rag.db"):
-        os.remove("test_rag.db")
+    try:
+        yield eng
+    finally:
+        eng.dispose()
 
 
 @pytest.fixture()

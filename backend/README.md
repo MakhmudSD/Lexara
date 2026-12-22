@@ -33,4 +33,4 @@ Copy [`.env.example`](.env.example) to `.env` and configure the services you use
 | `POST /chat/query`, `POST /chat/stream` | Retrieve relevant passages and answer with sources. |
 | `GET /legal/workspaces` | List available legal corpus workspaces. |
 | `POST /research/stream` | Stream a web-assisted research report. |
-| `GET /health` | Check API and database availability. |
+| `GET /health` | Check API/database availability and report the Render Git revision when known. |
