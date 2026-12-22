@@ -82,3 +82,7 @@ the recording intentionally. CI reruns the current BM25/RRF code using the
 recorded semantic order at the SQL seam, reruns BM25-only, checks passages/dates/metrics, and
 verifies the browser renders the exact artifact and makes no fetches. It
 does not install model weights or start PostgreSQL in CI.
+
+For a separately frozen suite on effective-date boundaries and source provenance, see
+[the effective-date holdout baseline](../evals/effective_dates/v1/REPORT.md). It measures retrieval coverage, not
+selection or abstention.
