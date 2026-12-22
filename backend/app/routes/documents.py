@@ -14,9 +14,11 @@ from app.core.config import Settings
 from app.core.dependencies import get_db, get_runtime
 from app.core.entitlements import plan_limit
 from app.core.exceptions import AppError
+from app.core.provider_errors import PROVIDER_AUTH_MESSAGE, provider_auth_failure
+from app.routes.workspaces import _assert_workspace_access
 from app.core.runtime import AppRuntime
 from app.db import SessionLocal
-from app.db.models import Document, DocumentStatus, OrganizationMember, User, Workspace
+from app.db.models import Document, DocumentStatus, User, Workspace
 from app.crud import document as document_crud
 from app.schemas.document import DocumentUploadResponse
 from app.services.file_parsers.docx_parser import parse_docx_bytes
@@ -28,6 +30,16 @@ from app.services import r2_service
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 logger = logging.getLogger(__name__)
+DOCUMENT_PROCESSING_ERROR = "Document processing failed. Please try again or contact support."
+_PUBLIC_DOCUMENT_ERRORS = frozenset({PROVIDER_AUTH_MESSAGE, DOCUMENT_PROCESSING_ERROR})
+
+
+def _public_processing_error(message: str | None) -> str | None:
+    """Old rows may have stored raw provider exceptions. Do not expose them."""
+    if message is None:
+        return None
+    return message if message in _PUBLIC_DOCUMENT_ERRORS else DOCUMENT_PROCESSING_ERROR
+
 
 ALLOWED_EXTENSIONS = {".txt", ".pdf", ".docx"}
 ALLOWED_CONTENT_TYPES = {
@@ -38,65 +50,6 @@ ALLOWED_CONTENT_TYPES = {
         "application/octet-stream",
     },
 }
-
-
-def _assert_workspace_access(workspace_id, user, db: Session) -> None:
-    """Raise 403/404 if caller cannot access this workspace."""
-    from uuid import UUID
-    from app.db.models import UserWorkspace
-
-    ws_id = workspace_id if isinstance(workspace_id, UUID) else UUID(str(workspace_id))
-
-    ws = db.query(Workspace).filter(Workspace.id == ws_id).first()
-
-    if ws is None:
-        raise AppError(404, "workspace_not_found", "Workspace not found.")
-
-    # Check direct workspace membership first
-    workspace_member = (
-        db.query(UserWorkspace)
-        .filter(
-            UserWorkspace.workspace_id == ws_id,
-            UserWorkspace.user_id == user.id,
-        )
-        .first()
-    )
-
-    if workspace_member:
-        return
-
-    # Fall back to organization membership
-    if ws.organization_id is not None:
-        org_member = (
-            db.query(OrganizationMember)
-            .filter(
-                OrganizationMember.organization_id == ws.organization_id,
-                OrganizationMember.user_id == user.id,
-            )
-            .first()
-        )
-
-        if org_member:
-            return
-
-    raise AppError(
-        403,
-        "forbidden",
-        "You do not have access to this workspace.",
-    )
-    """Raise 403/404 if caller cannot access this workspace."""
-    from uuid import UUID
-    ws_id = workspace_id if isinstance(workspace_id, UUID) else UUID(str(workspace_id))
-    ws = db.query(Workspace).filter(Workspace.id == ws_id).first()
-    if ws is None:
-        raise AppError(404, "workspace_not_found", "Workspace not found.")
-    if ws.organization_id is not None:
-        member = db.query(OrganizationMember).filter(
-            OrganizationMember.organization_id == ws.organization_id,
-            OrganizationMember.user_id == user.id,
-        ).first()
-        if member is None:
-            raise AppError(403, "forbidden", "You do not have access to this workspace.")
 
 
 @router.get("", response_model=list[DocumentUploadResponse])
@@ -344,7 +297,7 @@ def get_document_status(
         "filename": doc.filename,
         "status": doc.status.value if doc.status else "processing",
         "chunk_count": doc.chunk_count,
-        "error_message": doc.error_message,
+        "error_message": _public_processing_error(doc.error_message),
         "summary": (doc.document_metadata or {}).get("summary"),
     }
 
@@ -391,8 +344,11 @@ def _ingest_document_background(
     db = SessionLocal()
     try:
         document = db.query(Document).filter(Document.id == document_id).first()
-        if document is None:
-            logger.error("Background ingestion skipped: document %s not found", document_id)
+        if document is None or not document.is_active or str(document.workspace_id) != str(workspace_id):
+            logger.warning("Background ingestion skipped: inactive or missing document")
+            return
+        if db.query(Workspace.id).filter(Workspace.id == workspace_id, Workspace.is_active.is_(True)).first() is None:
+            logger.warning("Background ingestion skipped: inactive or missing workspace")
             return
 
         _ext = _os.path.splitext(temp_path)[1].lower() if temp_path else ""
@@ -435,8 +391,8 @@ def _ingest_document_background(
         # B5 — auto-summary for Pro/Business plans
         if user_plan in ("pro", "business") and raw_text.strip() and settings.openai_api_key:
             try:
-                from openai import OpenAI as _OpenAI
-                _client = _OpenAI(api_key=settings.openai_api_key)
+                from app.core.provider_clients import provider_client
+                _client = provider_client(settings.openai_api_key)
                 _resp = _client.chat.completions.create(
                     model=settings.chat_model,
                     messages=[{"role": "user", "content": (
@@ -455,20 +411,20 @@ def _ingest_document_background(
                         meta["summary"] = summary
                         doc_row.document_metadata = meta
             except Exception as _exc:
-                logger.warning("Auto-summary failed for doc %s: %s", document_id, _exc)
+                logger.warning("Auto-summary failed for doc %s error_type=%s", document_id, type(_exc).__name__)
 
         db.commit()
         get_retrieval_cache().clear()
         logger.info("Background ingestion done: doc=%s chunks=%d", document_id, len(chunk_records))
     except Exception as exc:
         db.rollback()
-        if _attempt < max_attempts:
+        if _attempt < max_attempts and not provider_auth_failure(exc):
             db.close()
             import time
             wait = 2 ** _attempt  # 2s, 4s back-off
             logger.warning(
-                "Background ingestion attempt %d/%d failed for doc %s, retrying in %ds: %s",
-                _attempt, max_attempts, document_id, wait, exc,
+                "Background ingestion attempt %d/%d failed for doc %s, retrying in %ds error_type=%s",
+                _attempt, max_attempts, document_id, wait, type(exc).__name__,
             )
             time.sleep(wait)
             _ingest_document_background(
@@ -481,14 +437,18 @@ def _ingest_document_background(
                 _attempt=_attempt + 1,
             )
         else:
-            logger.exception(
-                "Background ingestion permanently failed after %d attempts for doc %s: %s",
-                max_attempts, document_id, exc,
+            logger.warning(
+                "Background ingestion permanently failed after %d attempts for doc %s error_type=%s",
+                _attempt, document_id, type(exc).__name__,
             )
             # Persist failure status so callers can poll the status endpoint
             try:
                 with SessionLocal() as fail_db:
-                    document_crud.mark_document_failed(fail_db, document_id, str(exc))
+                    document_crud.mark_document_failed(
+                        fail_db, document_id,
+                        PROVIDER_AUTH_MESSAGE if provider_auth_failure(exc) else
+                        DOCUMENT_PROCESSING_ERROR,
+                    )
                     fail_db.commit()
             except Exception:
                 logger.exception("Failed to persist FAILED status for doc %s", document_id)

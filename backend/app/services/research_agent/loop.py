@@ -64,13 +64,13 @@ async def run_research_loop(
     include_web: bool = True,
 ) -> dict:
     """Execute the four-phase research loop and return a result dict."""
-    from openai import AsyncOpenAI
+    from app.core.provider_clients import async_provider_client
     from app.services.research_agent.tools import search_workspace_documents, search_web
 
     if not settings.openai_api_key:
         raise ValueError("OPENAI_API_KEY is required for the research agent.")
 
-    client = AsyncOpenAI(api_key=settings.openai_api_key)
+    client = async_provider_client(settings.openai_api_key)
 
     # --- Phase 1: Plan ---
     plan_resp = await client.chat.completions.create(

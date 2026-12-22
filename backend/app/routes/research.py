@@ -17,6 +17,8 @@ from app.core.auth import get_current_user
 from app.core.dependencies import get_db, get_runtime
 from app.core.entitlements import plan_limit, require_feature
 from app.core.exceptions import AppError
+from app.core.provider_errors import map_provider_error
+from openai import APIError
 from app.services.llm_service import _check_for_injection
 from app.core.runtime import AppRuntime
 from app.db.models import TokenUsage, User
@@ -85,13 +87,16 @@ async def run_research(
     from app.services.research_agent.loop import run_research_loop
 
     started_at = time.perf_counter()
-    result = await run_research_loop(
-        topic=request.topic,
-        workspace_id=request.workspace_id,
-        db=db,
-        settings=runtime.settings,
-        include_web=request.include_web,
-    )
+    try:
+        result = await run_research_loop(
+            topic=request.topic,
+            workspace_id=request.workspace_id,
+            db=db,
+            settings=runtime.settings,
+            include_web=request.include_web,
+        )
+    except APIError as exc:
+        raise map_provider_error(exc) from None
     latency_ms = round((time.perf_counter() - started_at) * 1000, 3)
 
     report_text = result.get("report", "")
@@ -170,12 +175,12 @@ async def run_research_stream(
     db.close()
 
     async def generate():
-        from openai import AsyncOpenAI
+        from app.core.provider_clients import async_provider_client
         from app.services.research_agent.tools import search_workspace_documents_fresh, search_web
         from app.services.llm_service import RESEARCH_SYSTEM_PROMPT
         from app.services.research_agent.loop import _PLAN_SYSTEM, _REFLECT_SYSTEM
 
-        client = AsyncOpenAI(api_key=openai_key)
+        client = async_provider_client(openai_key)
 
         def sse(phase: str, **kwargs) -> str:
             return f"data: {json.dumps({'type': phase, **kwargs}, ensure_ascii=False)}\n\n"
@@ -206,7 +211,7 @@ async def run_research_stream(
             seen: set[str] = set()
 
             for query in queries[:5]:
-                doc_results = search_workspace_documents_fresh(workspace_id_uuid, query)
+                doc_results = search_workspace_documents_fresh(workspace_id_uuid, query, user_id=user_id)
                 web_results = search_web(query, tavily_key) if include_web else []
                 all_chunks.extend(doc_results)
                 all_chunks.extend(web_results)
@@ -255,7 +260,7 @@ async def run_research_stream(
             ) else "pass"
 
             for query in follow_ups[:2]:
-                doc_results = search_workspace_documents_fresh(workspace_id_uuid, query)
+                doc_results = search_workspace_documents_fresh(workspace_id_uuid, query, user_id=user_id)
                 web_results = search_web(query, tavily_key) if include_web else []
                 for c in doc_results + web_results:
                     key = (c.get("text") or c.get("content") or "")[:120]
@@ -326,9 +331,13 @@ async def run_research_stream(
         except AppError as exc:
             logger.warning("research_app_error: %s", exc.code)
             yield sse("error", code=exc.code, message=exc.message)
+        except APIError as exc:
+            error = map_provider_error(exc)
+            logger.warning("research_provider_error code=%s", error.code)
+            yield sse("error", code=error.code, message=error.message)
         except Exception as exc:
-            logger.exception("research_stream_error")
-            yield sse("error", code="internal_error", message=str(exc))
+            logger.warning("research_stream_error error_type=%s", type(exc).__name__)
+            yield sse("error", code="internal_error", message="Research could not be completed. Please try again.")
 
     return StreamingResponse(
         generate(),

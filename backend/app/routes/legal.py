@@ -7,7 +7,8 @@ from app.core.auth import get_current_user
 from datetime import datetime
 from app.core.entitlements import effective_plan, plan_limit
 from app.db.models import TokenUsage
-from app.db import get_db
+from app.core.dependencies import get_db
+from sqlalchemy import or_
 from app.db import models
 from app.db.models import User
 
@@ -22,12 +23,19 @@ def get_legal_workspaces(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Return all workspaces whose name contains 'Law', 'Legal', or '법'."""
+    """List accessible active law workspaces; a law-related name is not a visibility grant."""
     # Query 1: fetch matching workspaces
     workspaces = db.query(models.Workspace).filter(
-        models.Workspace.name.ilike("%law%") |
-        models.Workspace.name.ilike("%legal%") |
-        models.Workspace.name.ilike("%법%")
+        models.Workspace.is_active.is_(True),
+        or_(models.Workspace.name.ilike("%law%"),
+            models.Workspace.name.ilike("%legal%"),
+            models.Workspace.name.ilike("%법%")),
+        or_(
+            models.Workspace.id.in_(db.query(models.UserWorkspace.workspace_id).filter(
+                models.UserWorkspace.user_id == current_user.id)),
+            models.Workspace.organization_id.in_(db.query(models.OrganizationMember.organization_id).filter(
+                models.OrganizationMember.user_id == current_user.id)),
+        )
     ).all()
 
     # Filter by jurisdiction based on plan: Free/Pro → KR only, Business → all
@@ -44,7 +52,8 @@ def get_legal_workspaces(
     # Query 2: bulk-fetch all ready documents for those workspaces in one shot
     all_docs = db.query(models.Document).filter(
         models.Document.workspace_id.in_(workspace_ids),
-        models.Document.status == 'ready'
+        models.Document.status == 'ready',
+        models.Document.is_active.is_(True)
     ).all()
 
     # Group docs by workspace_id in Python (no extra DB round-trips)

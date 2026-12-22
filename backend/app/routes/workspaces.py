@@ -74,7 +74,7 @@ def _assert_workspace_access(workspace_id, user: User, db: Session) -> None:
     """
     from uuid import UUID
     ws_id = workspace_id if isinstance(workspace_id, UUID) else UUID(str(workspace_id))
-    ws = db.query(Workspace).filter(Workspace.id == ws_id).first()
+    ws = db.query(Workspace).filter(Workspace.id == ws_id, Workspace.is_active.is_(True)).first()
     if ws is None:
         raise AppError(404, "workspace_not_found", "Workspace not found.")
 

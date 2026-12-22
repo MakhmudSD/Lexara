@@ -10,6 +10,8 @@ import openai
 from app.core.cache import get_embedding_cache
 from app.core.config import Settings
 from app.core.exceptions import AppError
+from app.core.provider_errors import map_provider_error
+from app.core.provider_clients import provider_client
 
 OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
 logger = logging.getLogger(__name__)
@@ -27,13 +29,16 @@ def _embed_via_openai(texts: list[str], settings: Settings) -> list[list[float]]
             "openai_not_configured",
             "OPENAI_API_KEY is required for embeddings.",
         )
-    client = openai.OpenAI(api_key=settings.openai_api_key)
-    response = client.embeddings.create(
-        model=settings.embedding_model,
-        input=texts,
-        dimensions=settings.embedding_dimension,
-        encoding_format="float",
-    )
+    client = provider_client(settings.openai_api_key)
+    try:
+        response = client.embeddings.create(
+            model=settings.embedding_model,
+            input=texts,
+            dimensions=settings.embedding_dimension,
+            encoding_format="float",
+        )
+    except openai.APIError as exc:
+        raise map_provider_error(exc) from None
     items = response.data
     if len(texts) > 1 and len(items) == len(texts) and any(item.index is None for item in items):
         # A provider without indices cannot identify reordered batch results.

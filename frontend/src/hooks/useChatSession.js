@@ -272,7 +272,8 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
         if (settled) return;
         settled = true;
         const { code = '', message = '', status = 0 } = errData || {};
-        const isTransient = RETRYABLE_STREAM_ERRORS.has(code) || status === 408 || status >= 500;
+        const isTransient = code !== 'provider_unavailable' &&
+          (RETRYABLE_STREAM_ERRORS.has(code) || status === 408 || status >= 500);
         if (isTransient) {
           setRetryTurn({ workspaceId, sessionId, jurisdiction, question, userMessageId });
         }

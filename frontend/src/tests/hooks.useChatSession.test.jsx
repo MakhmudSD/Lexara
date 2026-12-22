@@ -83,3 +83,25 @@ it('retries a transient failure only on request and without duplicating the ques
   expect(result.current.messages.at(-1).content).toBe('One recovered answer.');
   expect(result.current.canRetryQuestion).toBe(false);
 });
+
+it.each([0, 503])('provider authorization failure is terminal without losing the question (%s)', async (status) => {
+  streamChat.mockImplementation(async (_workspace, _question, _history, _delta, _sources, _done, onError) => {
+    onError({ status, code: 'provider_unavailable', message: 'The AI service is temporarily unavailable.' });
+  });
+  localStorage.setItem('authUser', JSON.stringify({ id: 'fixture-user' }));
+  localStorage.setItem('lexara_sessions_fixture-user_fixture-workspace', JSON.stringify([
+    { id: 'fixture-session', messages: [] },
+  ]));
+  const { result } = renderHook(() => {
+    const { t } = useTranslation();
+    return useChatSession({ workspaceId: 'fixture-workspace', t });
+  });
+  await waitFor(() => expect(result.current.activeSessionId).toBe('fixture-session'));
+  await act(async () => result.current.sendMessage('What is the deadline?'));
+  expect(result.current.error).toBe('The AI service is temporarily unavailable.');
+  expect(result.current.canRetryQuestion).toBe(false);
+  expect(result.current.messages.filter(m => m.role === 'user')).toHaveLength(1);
+  expect(result.current.history).toEqual([]);
+  expect(result.current.isLoading).toBe(false);
+  expect(streamChat).toHaveBeenCalledTimes(1);
+});

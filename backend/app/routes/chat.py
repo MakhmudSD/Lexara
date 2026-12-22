@@ -131,6 +131,9 @@ async def chat_query(
     _assert_workspace_access(payload.workspace_id, current_user, db)
     _check_for_injection(payload.question, label="question")
     started_at = time.perf_counter()
+    is_legal = _is_legal_workspace(db, payload.workspace_id)
+    if is_legal:
+        _check_legal_quota(db, uid, quota_user)
     retrieved_chunks = query_workspace(
         db,
         runtime.settings,
@@ -138,9 +141,6 @@ async def chat_query(
         question=payload.question,
         top_k=payload.top_k,
     )
-    is_legal = _is_legal_workspace(db, payload.workspace_id)
-    if is_legal:
-        _check_legal_quota(db, uid, quota_user)
     context_texts = [chunk.text for chunk in retrieved_chunks]
 
     answer = None
@@ -264,6 +264,9 @@ async def chat_stream(
         raise AppError(401, "user_not_found", "Authenticated user no longer exists.")
     _assert_workspace_access(payload.workspace_id, current_user, db)
     _check_for_injection(payload.question, label="question_stream")
+    is_legal = _is_legal_workspace(db, payload.workspace_id)
+    if is_legal:
+        _check_legal_quota(db, uid, quota_user)
     sources = query_workspace(
         db,
         runtime.settings,
@@ -271,9 +274,6 @@ async def chat_stream(
         question=payload.question,
         top_k=payload.top_k,
     )
-    is_legal = _is_legal_workspace(db, payload.workspace_id)
-    if is_legal:
-        _check_legal_quota(db, uid, quota_user)
     stream_context_texts = [chunk.text for chunk in sources]
     serialized_sources = _serialize_sources(sources)
     stream_mode = "legal" if is_legal else "rag"
