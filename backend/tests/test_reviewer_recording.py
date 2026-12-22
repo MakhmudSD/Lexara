@@ -20,10 +20,16 @@ def test_public_recording_matches_current_ranking_with_recorded_pgvector_candida
     rows = {}
     source_info = {passage.id: passage for passage in CORPUS}
     for index, passage in enumerate(CORPUS, 1):
+        meta = {}
+        if passage.document_date:
+            meta["documentDate"] = passage.document_date
+            meta["documentDateSource"] = "header" if passage.document_header else "passage"
+        if passage.document_header:
+            meta["documentHeader"] = passage.document_header
         rows[passage.id] = {
             "chunk_id": UUID(int=index + 1000), "document_id": docs.setdefault(passage.file, UUID(int=index + 2000)),
             "filename": passage.file, "chunk_index": chunk_indices[passage.file], "text": passage.text,
-            "metadata": {},
+            "metadata": meta,
         }
         chunk_indices[passage.file] += 1
     ids = {row["chunk_id"]: slug for slug, row in rows.items()}
@@ -59,8 +65,15 @@ def test_public_recording_matches_current_ranking_with_recorded_pgvector_candida
                 rank, passage.text, passage.file, passage.section,
             )
             assert item.get("documentDate") == passage.document_date
-            if item.get("documentDate"):
+            if passage.document_header:
+                assert item["documentHeader"] == passage.document_header
+                assert item["documentDateSource"] == "header"
+                assert item["documentDate"] in item["documentHeader"]
+                assert item["documentDate"] not in item["passage"]
+            elif item.get("documentDate"):
+                assert item["documentDateSource"] == "passage"
                 assert item["documentDate"] in item["passage"]
+                assert "documentHeader" not in item
         if gold:
             ranks = [item["rank"] for item in case["ranked"] if item["id"] in gold]
             first_ranks.append(ranks[0] if ranks else None)
@@ -84,3 +97,7 @@ def test_public_recording_matches_current_ranking_with_recorded_pgvector_candida
     ranked = {item["id"]: item["documentDate"] for item in conflict["ranked"] if item.get("documentDate")}
     assert set(conflict["requiredPassageIds"]) == set(ranked)
     assert len(set(ranked.values())) == 2
+
+    header_only = next(item for item in conflict["ranked"] if item["id"] == "remote-b")
+    assert header_only["documentDateSource"] == "header"
+    assert header_only["documentDate"] == "2025-06-18"

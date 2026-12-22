@@ -9,6 +9,7 @@ class Passage:
     section: str
     text: str
     document_date: str | None = None
+    document_header: str | None = None
 
 
 @dataclass(frozen=True)
@@ -51,8 +52,8 @@ CORPUS = (
             "Document dated 2025-01-10. Up to two remote workdays per week are allowed with manager approval.",
             "2025-01-10"),
     Passage("remote-b", "remote-work-2025-06.txt", "§ 2",
-            "Document dated 2025-06-18. Up to three remote workdays per week are allowed with manager approval.",
-            "2025-06-18"),
+            "Up to three remote workdays per week are allowed with manager approval.",
+            "2025-06-18", "Remote work policy. Document dated 2025-06-18."),
     Passage("remote-travel", "remote-work-faq.txt", "§ 2",
             "When working remotely while traveling, ask IT to review the destination before departure. This FAQ does not amend the remote workday policy."),
     Passage("backup-old", "backup-retention-2024.txt", "§ 7",

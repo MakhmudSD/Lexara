@@ -306,7 +306,7 @@ async def chat_stream(
                         latency_ms=duration_ms,
                     )
                 )
-                reason = "provider_unavailable" if not runtime.settings.openai_api_key else "no_candidates"
+                reason = "search_not_configured" if not runtime.settings.openai_api_key else "no_candidates"
                 yield _sse_payload("done", {
                     "mode": "retrieval", "latency_ms": duration_ms, "reason": reason,
                 })

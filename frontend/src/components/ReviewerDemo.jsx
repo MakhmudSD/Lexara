@@ -21,6 +21,7 @@ function RecordedPassage({ source }) {
   const { t } = useTranslation();
   return <details className="reviewer-demo-evidence">
     <summary>{t('reviewer_demo_open')} · <SourceLabel source={source} /></summary>
+    {source.documentHeader && <p className="reviewer-demo-ranking-note" lang="en">{source.documentHeader}</p>}
     <blockquote lang="en">{source.passage}</blockquote>
   </details>;
 }

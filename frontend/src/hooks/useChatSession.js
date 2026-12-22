@@ -237,8 +237,8 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
         if (settled) return;
         settled = true;
         finalMode = done?.mode || 'retrieval';
-        if (done?.reason === 'provider_unavailable' && !finalContent && finalSources.length === 0) {
-          setError(t('provider_unavailable'));
+        if (done?.reason === 'search_not_configured' && !finalContent && finalSources.length === 0) {
+          setError(t('search_unavailable'));
           setMessages(prev => prev.filter(message => message.id !== assistantId));
           setIsLoading(false);
           return;

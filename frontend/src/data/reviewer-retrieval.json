@@ -301,26 +301,29 @@
         "guest-equipment"
       ],
       "bm25TopK": [
-        "remote-a",
         "remote-b",
+        "remote-a",
         "app-logs"
       ],
       "ranked": [
         {
           "rank": 1,
-          "id": "remote-a",
-          "section": "§ 2",
-          "documentDate": "2025-01-10",
-          "file": "remote-work-2025-01.txt",
-          "passage": "Document dated 2025-01-10. Up to two remote workdays per week are allowed with manager approval."
-        },
-        {
-          "rank": 2,
           "id": "remote-b",
           "section": "§ 2",
           "documentDate": "2025-06-18",
+          "documentHeader": "Remote work policy. Document dated 2025-06-18.",
+          "documentDateSource": "header",
           "file": "remote-work-2025-06.txt",
-          "passage": "Document dated 2025-06-18. Up to three remote workdays per week are allowed with manager approval."
+          "passage": "Up to three remote workdays per week are allowed with manager approval."
+        },
+        {
+          "rank": 2,
+          "id": "remote-a",
+          "section": "§ 2",
+          "documentDate": "2025-01-10",
+          "documentDateSource": "passage",
+          "file": "remote-work-2025-01.txt",
+          "passage": "Document dated 2025-01-10. Up to two remote workdays per week are allowed with manager approval."
         },
         {
           "rank": 3,
@@ -348,8 +351,8 @@
         "travel-claims",
         "remote-a",
         "expense-disputes",
-        "remote-b",
         "reimbursements",
+        "remote-b",
         "equipment",
         "time-off"
       ],
@@ -401,8 +404,8 @@
         "remote-a",
         "time-off",
         "card-receipts",
-        "remote-b",
-        "reimbursements"
+        "reimbursements",
+        "remote-travel"
       ],
       "bm25TopK": [
         "equipment",
@@ -450,10 +453,10 @@
         "guest-equipment",
         "backup-current",
         "remote-a",
-        "remote-b",
         "remote-travel",
         "sick-leave",
-        "expense-disputes"
+        "expense-disputes",
+        "remote-b"
       ],
       "bm25TopK": [
         "on-call",
@@ -495,9 +498,9 @@
       "semanticCandidates": [
         "time-off",
         "sick-leave",
-        "remote-b",
         "remote-a",
         "backup-old",
+        "remote-b",
         "remote-travel",
         "backup-current",
         "travel-claims",
@@ -603,10 +606,10 @@
         "app-logs",
         "time-off",
         "remote-a",
-        "remote-b",
         "remote-travel",
         "backup-old",
-        "sick-leave"
+        "sick-leave",
+        "remote-b"
       ],
       "bm25TopK": [
         "guest-equipment",
@@ -655,9 +658,9 @@
         "time-off",
         "remote-a",
         "laptop-repair",
-        "remote-b",
         "guest-equipment",
-        "remote-travel"
+        "remote-travel",
+        "expense-disputes"
       ],
       "bm25TopK": [
         "incident-updates",
@@ -752,13 +755,13 @@
         "travel-claims",
         "reimbursements",
         "remote-a",
-        "remote-b",
         "travel-booking",
         "laptop-repair",
         "time-off",
         "backup-current",
         "incident-updates",
         "backup-old",
+        "remote-b",
         "remote-travel"
       ],
       "bm25TopK": [
@@ -786,6 +789,7 @@
           "id": "remote-a",
           "section": "§ 2",
           "documentDate": "2025-01-10",
+          "documentDateSource": "passage",
           "file": "remote-work-2025-01.txt",
           "passage": "Document dated 2025-01-10. Up to two remote workdays per week are allowed with manager approval."
         }
@@ -908,9 +912,9 @@
         "backup-old",
         "backup-current",
         "laptop-repair",
-        "remote-b",
         "remote-a",
         "app-logs",
+        "remote-b",
         "card-receipts",
         "reimbursements",
         "travel-claims"
@@ -968,8 +972,8 @@
       ],
       "bm25TopK": [
         "sick-leave",
-        "remote-a",
-        "remote-b"
+        "remote-b",
+        "remote-a"
       ],
       "ranked": [
         {
@@ -981,18 +985,20 @@
         },
         {
           "rank": 2,
+          "id": "remote-b",
+          "section": "§ 2",
+          "documentDate": "2025-06-18",
+          "documentHeader": "Remote work policy. Document dated 2025-06-18.",
+          "documentDateSource": "header",
+          "file": "remote-work-2025-06.txt",
+          "passage": "Up to three remote workdays per week are allowed with manager approval."
+        },
+        {
+          "rank": 3,
           "id": "time-off",
           "section": "§ 4",
           "file": "leave-policy.txt",
           "passage": "Request planned annual leave at least 10 calendar days before the first day off."
-        },
-        {
-          "rank": 3,
-          "id": "remote-b",
-          "section": "§ 2",
-          "documentDate": "2025-06-18",
-          "file": "remote-work-2025-06.txt",
-          "passage": "Document dated 2025-06-18. Up to three remote workdays per week are allowed with manager approval."
         }
       ]
     },
@@ -1036,6 +1042,7 @@
           "id": "backup-old",
           "section": "§ 7",
           "documentDate": "2024-10-01",
+          "documentDateSource": "passage",
           "file": "backup-retention-2024.txt",
           "passage": "Effective 2024-10-01 through 2025-03-31. Keep automated backups for seven days."
         },
@@ -1044,6 +1051,7 @@
           "id": "backup-current",
           "section": "§ 7",
           "documentDate": "2025-04-01",
+          "documentDateSource": "passage",
           "file": "backup-retention-2025.txt",
           "passage": "Effective 2025-04-01. This edition replaces the October 2024 rule. Keep automated backups for thirty days."
         }
@@ -1062,11 +1070,11 @@
         "backup-current",
         "app-logs",
         "remote-a",
-        "remote-b",
         "laptop-repair",
         "time-off",
         "guest-equipment",
         "incident-updates",
+        "remote-b",
         "card-receipts",
         "incident-review",
         "travel-claims"
@@ -1082,6 +1090,7 @@
           "id": "backup-old",
           "section": "§ 7",
           "documentDate": "2024-10-01",
+          "documentDateSource": "passage",
           "file": "backup-retention-2024.txt",
           "passage": "Effective 2024-10-01 through 2025-03-31. Keep automated backups for seven days."
         },
@@ -1090,6 +1099,7 @@
           "id": "backup-current",
           "section": "§ 7",
           "documentDate": "2025-04-01",
+          "documentDateSource": "passage",
           "file": "backup-retention-2025.txt",
           "passage": "Effective 2025-04-01. This edition replaces the October 2024 rule. Keep automated backups for thirty days."
         },
@@ -1115,10 +1125,10 @@
         "backup-current",
         "app-logs",
         "remote-a",
-        "remote-b",
         "laptop-repair",
         "incident-updates",
         "time-off",
+        "remote-b",
         "guest-equipment",
         "card-receipts",
         "incident-review",
@@ -1135,6 +1145,7 @@
           "id": "backup-old",
           "section": "§ 7",
           "documentDate": "2024-10-01",
+          "documentDateSource": "passage",
           "file": "backup-retention-2024.txt",
           "passage": "Effective 2024-10-01 through 2025-03-31. Keep automated backups for seven days."
         },
@@ -1143,6 +1154,7 @@
           "id": "backup-current",
           "section": "§ 7",
           "documentDate": "2025-04-01",
+          "documentDateSource": "passage",
           "file": "backup-retention-2025.txt",
           "passage": "Effective 2025-04-01. This edition replaces the October 2024 rule. Keep automated backups for thirty days."
         },
@@ -1189,14 +1201,17 @@
           "id": "remote-b",
           "section": "§ 2",
           "documentDate": "2025-06-18",
+          "documentHeader": "Remote work policy. Document dated 2025-06-18.",
+          "documentDateSource": "header",
           "file": "remote-work-2025-06.txt",
-          "passage": "Document dated 2025-06-18. Up to three remote workdays per week are allowed with manager approval."
+          "passage": "Up to three remote workdays per week are allowed with manager approval."
         },
         {
           "rank": 2,
           "id": "remote-a",
           "section": "§ 2",
           "documentDate": "2025-01-10",
+          "documentDateSource": "passage",
           "file": "remote-work-2025-01.txt",
           "passage": "Document dated 2025-01-10. Up to two remote workdays per week are allowed with manager approval."
         },
@@ -1226,11 +1241,11 @@
         "backup-current",
         "laptop-repair",
         "remote-a",
-        "remote-b",
         "card-receipts",
         "reimbursements",
         "app-logs",
-        "travel-claims"
+        "travel-claims",
+        "remote-b"
       ],
       "bm25TopK": [
         "incident-updates",
@@ -1276,10 +1291,10 @@
         "travel-claims",
         "card-receipts",
         "time-off",
-        "remote-b",
         "backup-old",
         "remote-a",
-        "expense-disputes"
+        "expense-disputes",
+        "incident-updates"
       ],
       "bm25TopK": [
         "laptop-repair",
@@ -1345,18 +1360,20 @@
         },
         {
           "rank": 2,
+          "id": "remote-b",
+          "section": "§ 2",
+          "documentDate": "2025-06-18",
+          "documentHeader": "Remote work policy. Document dated 2025-06-18.",
+          "documentDateSource": "header",
+          "file": "remote-work-2025-06.txt",
+          "passage": "Up to three remote workdays per week are allowed with manager approval."
+        },
+        {
+          "rank": 3,
           "id": "guest-equipment",
           "section": "§ 2",
           "file": "equipment-policy.txt",
           "passage": "Visiting contractors return borrowed monitors to the front desk within 2 business days of leaving."
-        },
-        {
-          "rank": 3,
-          "id": "remote-b",
-          "section": "§ 2",
-          "documentDate": "2025-06-18",
-          "file": "remote-work-2025-06.txt",
-          "passage": "Document dated 2025-06-18. Up to three remote workdays per week are allowed with manager approval."
         }
       ]
     },

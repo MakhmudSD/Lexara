@@ -99,8 +99,8 @@ def test_stream_sources_are_exact_and_no_model_is_needed(
     assert events[-1]["data"]["mode"] == "retrieval"
 
 
-@pytest.mark.parametrize(("provider_key", "expected"), [(None, "provider_unavailable"), ("fixture-only", "no_candidates")])
-def test_stream_distinguishes_disabled_provider_from_empty_search(
+@pytest.mark.parametrize(("provider_key", "expected"), [(None, "search_not_configured"), ("fixture-only", "no_candidates")])
+def test_stream_distinguishes_unconfigured_search_from_empty_search(
     auth_client, mock_user, mock_runtime, monkeypatch, provider_key, expected,
 ):
     headers = auth(mock_user, mock_runtime)

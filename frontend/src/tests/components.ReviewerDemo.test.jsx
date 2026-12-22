@@ -52,5 +52,9 @@ it('shows both actual conflicting passages and dates, without naming a winning v
     expect(cards[i]).toHaveAttribute('open');
     expect(cards[i].querySelector('blockquote').textContent).toBe(source.passage);
     expect(cards[i].querySelector('time')).toHaveAttribute('datetime', source.documentDate);
+    if (source.documentDateSource === 'header') {
+      expect(cards[i].querySelector('blockquote')).not.toHaveTextContent(source.documentDate);
+      expect(cards[i].querySelector('.reviewer-demo-ranking-note')).toHaveTextContent(source.documentHeader);
+    }
   }
 });

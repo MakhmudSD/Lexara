@@ -55,8 +55,10 @@ no API or model request.
   for all four no-evidence questions. That is why these cases are excluded from rank metrics and
   why nearest-neighbor order must not be read as proof of answerability.
   The replay shows "no supporting evidence" from the label. It uses both
-  actual retrieved, expressly dated excerpts for version conflict and
-  does not infer which one applies from date alone.
+  actual retrieved passages for version conflict. One date appears in the
+  passage; the other is supplied by an explicit recorded document header,
+  which is not embedded or included in the quoted passage. Neither
+  date alone establishes which version applies.
 - **Generation:** None was run. These are retrieval metrics on a small,
   curated English document set, not an estimate of production model,
   evidence classification, or answer accuracy. This recorder uses a

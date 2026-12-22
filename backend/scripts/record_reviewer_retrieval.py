@@ -64,20 +64,27 @@ def capture(db: Session, document_vectors: list, query_vectors: list, checkpoint
             """), {"id": str(document_ids[passage.file]), "workspace": str(WORKSPACE), "filename": passage.file})
         chunk_index = chunk_counts[passage.file]
         chunk_counts[passage.file] += 1
+        metadata = {}
+        if passage.document_date is not None:
+            date_evidence = passage.document_header or passage.text
+            if passage.document_date not in date_evidence:
+                raise ValueError(f"Unstated document date in fixture {passage.id}")
+            metadata["documentDate"] = passage.document_date
+            metadata["documentDateSource"] = "header" if passage.document_header else "passage"
+        if passage.document_header:
+            metadata["documentHeader"] = passage.document_header
         db.execute(text("""
             INSERT INTO document_chunks VALUES
-            (:id, :document, :passage, :index, '{}'::jsonb, CAST(:embedding AS vector))
+            (:id, :document, :passage, :index, CAST(:metadata AS jsonb), CAST(:embedding AS vector))
         """), {"id": str(chunk_id), "document": str(document_ids[passage.file]), "passage": passage.text,
-               "index": chunk_index, "embedding": json.dumps(vector)})
+               "index": chunk_index, "metadata": json.dumps(metadata), "embedding": json.dumps(vector)})
         lookup[chunk_id] = {"id": passage.id, "section": passage.section}
-        if passage.document_date is not None:
-            lookup[chunk_id]["documentDate"] = passage.document_date
 
     records = []
     for case, vector in zip(CASES, query_vectors, strict=True):
         rows = search_bm25_pgvector(db, WORKSPACE, case.question, vector, TOP_K)
         ranked = [
-            {"rank": rank, **lookup[row["chunk_id"]], "file": row["filename"], "passage": row["text"]}
+            {"rank": rank, **lookup[row["chunk_id"]], **row["metadata"], "file": row["filename"], "passage": row["text"]}
             for rank, row in enumerate(rows, 1)
         ]
         semantic = search_pgvector(db, WORKSPACE, vector, TOP_K)
