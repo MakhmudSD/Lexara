@@ -11,7 +11,14 @@ export default function DemoEngagement() {
     try { setItems((await client.get(endpoint)).data); }
     catch { setStatus('Demo activity is unavailable.'); }
   }
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    void client.get(endpoint, { signal: controller.signal }).then(
+      ({ data }) => { if (!controller.signal.aborted) setItems(data); },
+      () => { if (!controller.signal.aborted) setStatus('Demo activity is unavailable.'); },
+    );
+    return () => controller.abort();
+  }, []);
   return <section aria-label="Demo engagement" className="admin-section">
     <h2>Demo engagement</h2>
     <p>Links expire after 30 days. Opens and successful sign-ins are events, not unique visitors. Forwarded links count toward the original label.</p>
