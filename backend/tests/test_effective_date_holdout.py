@@ -6,13 +6,19 @@ import json
 from scripts.record_effective_date_baseline import DATASET, FROZEN_LABELS, METHODS, OUTPUT, ROOT, summarize, validate_fixture
 
 
+# CI may check out only the current commit. Pin v1 independently of the
+# report so regenerating both JSON files cannot silently redefine the holdout.
+V1_FROZEN_FIXTURE_SHA256 = "38ad0ff5fc16825f574d2b05cfefc3f95a6280fa36dec3a4637977cd865d3bd6"
+
+
 def test_recorded_rankings_reference_the_frozen_exact_clause_labels():
     raw = (ROOT / DATASET).read_bytes()
     fixture = json.loads(raw)
     validate_fixture(fixture)
     result = json.loads(OUTPUT.read_text())
     assert result["frozen_labels_commit"] == FROZEN_LABELS
-    assert result["fixture_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert hashlib.sha256(raw).hexdigest() == V1_FROZEN_FIXTURE_SHA256, "Freeze a new fixture version instead of editing v1."
+    assert result["fixture_sha256"] == V1_FROZEN_FIXTURE_SHA256
     assert result["dataset"] == fixture["dataset"]
     assert result["selection_measured"] is result["abstention_measured"] is result["generation_measured"] is False
     assert result["passages"] == len(fixture["clauses"])
