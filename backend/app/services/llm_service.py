@@ -15,6 +15,7 @@ from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_ex
 from app.core.config import Settings
 from app.core.exceptions import AppError
 from app.core.provider_errors import map_provider_error
+from app.core.provider_clients import async_provider_client
 
 logger = logging.getLogger(__name__)
 
@@ -140,7 +141,7 @@ class TokenUsageData:
 
 @lru_cache(maxsize=1)
 def _get_client(api_key: str) -> AsyncOpenAI:
-    return AsyncOpenAI(
+    return async_provider_client(
         api_key=api_key,
         timeout=httpx.Timeout(30.0, connect=5.0),
     )

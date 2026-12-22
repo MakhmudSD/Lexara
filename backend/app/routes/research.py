@@ -175,12 +175,12 @@ async def run_research_stream(
     db.close()
 
     async def generate():
-        from openai import AsyncOpenAI
+        from app.core.provider_clients import async_provider_client
         from app.services.research_agent.tools import search_workspace_documents_fresh, search_web
         from app.services.llm_service import RESEARCH_SYSTEM_PROMPT
         from app.services.research_agent.loop import _PLAN_SYSTEM, _REFLECT_SYSTEM
 
-        client = AsyncOpenAI(api_key=openai_key)
+        client = async_provider_client(openai_key)
 
         def sse(phase: str, **kwargs) -> str:
             return f"data: {json.dumps({'type': phase, **kwargs}, ensure_ascii=False)}\n\n"

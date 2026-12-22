@@ -30,6 +30,16 @@ from app.services import r2_service
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 logger = logging.getLogger(__name__)
+DOCUMENT_PROCESSING_ERROR = "Document processing failed. Please try again or contact support."
+_PUBLIC_DOCUMENT_ERRORS = frozenset({PROVIDER_AUTH_MESSAGE, DOCUMENT_PROCESSING_ERROR})
+
+
+def _public_processing_error(message: str | None) -> str | None:
+    """Old rows may have stored raw provider exceptions. Do not expose them."""
+    if message is None:
+        return None
+    return message if message in _PUBLIC_DOCUMENT_ERRORS else DOCUMENT_PROCESSING_ERROR
+
 
 ALLOWED_EXTENSIONS = {".txt", ".pdf", ".docx"}
 ALLOWED_CONTENT_TYPES = {
@@ -287,7 +297,7 @@ def get_document_status(
         "filename": doc.filename,
         "status": doc.status.value if doc.status else "processing",
         "chunk_count": doc.chunk_count,
-        "error_message": doc.error_message,
+        "error_message": _public_processing_error(doc.error_message),
         "summary": (doc.document_metadata or {}).get("summary"),
     }
 
@@ -334,7 +344,7 @@ def _ingest_document_background(
     db = SessionLocal()
     try:
         document = db.query(Document).filter(Document.id == document_id).first()
-        if document is None or not document.is_active or document.workspace_id != workspace_id:
+        if document is None or not document.is_active or str(document.workspace_id) != str(workspace_id):
             logger.warning("Background ingestion skipped: inactive or missing document")
             return
         if db.query(Workspace.id).filter(Workspace.id == workspace_id, Workspace.is_active.is_(True)).first() is None:
@@ -381,8 +391,8 @@ def _ingest_document_background(
         # B5 — auto-summary for Pro/Business plans
         if user_plan in ("pro", "business") and raw_text.strip() and settings.openai_api_key:
             try:
-                from openai import OpenAI as _OpenAI
-                _client = _OpenAI(api_key=settings.openai_api_key)
+                from app.core.provider_clients import provider_client
+                _client = provider_client(settings.openai_api_key)
                 _resp = _client.chat.completions.create(
                     model=settings.chat_model,
                     messages=[{"role": "user", "content": (
@@ -437,7 +447,7 @@ def _ingest_document_background(
                     document_crud.mark_document_failed(
                         fail_db, document_id,
                         PROVIDER_AUTH_MESSAGE if provider_auth_failure(exc) else
-                        "Document processing failed. Please try again or contact support.",
+                        DOCUMENT_PROCESSING_ERROR,
                     )
                     fail_db.commit()
             except Exception:

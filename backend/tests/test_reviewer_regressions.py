@@ -69,11 +69,14 @@ def test_document_status_reports_ready_then_failed(auth_client, db, mock_user, m
     ready = auth_client.get(path, headers=headers).json()
     assert (ready["filename"], ready["status"], ready["chunk_count"]) == ("travel-policy.txt", "ready", 1)
     doc.status = DocumentStatus.FAILED
-    doc.error_message = "Synthetic parsing failure"
+    doc.error_message = "Synthetic parsing failure with fixture-internal-detail"
     db.flush()
     failed = auth_client.get(path, headers=headers).json()
     assert failed["status"] == "failed"
-    assert failed["error_message"] == "Synthetic parsing failure"
+    from app.routes.documents import DOCUMENT_PROCESSING_ERROR
+    assert failed["error_message"] == DOCUMENT_PROCESSING_ERROR
+    assert "fixture-internal-detail" not in str(failed)
+    assert doc.error_message == "Synthetic parsing failure with fixture-internal-detail"
 
 
 @pytest.mark.parametrize("has_evidence", [True, False])

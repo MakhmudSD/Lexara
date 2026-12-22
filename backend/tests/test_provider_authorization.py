@@ -16,6 +16,7 @@ from app.services.auth_service import create_access_token
 from app.services.embedding_service import _embed_via_openai
 from app.services.llm_service import generate_answer, generate_answer_stream
 from app.core.provider_errors import provider_auth_error, PROVIDER_AUTH_MESSAGE
+from app.core.provider_clients import provider_client, async_provider_client
 
 
 def _headers(user, runtime, role="member"):
@@ -137,10 +138,10 @@ def test_actual_sync_sdk_auth_response_is_one_call_and_sanitized(status, monkeyp
     calls = []
     def respond(request):
         calls.append(request.url.path)
-        return httpx.Response(status, json={"error": {"message": "synthetic-sensitive-detail"}})
-    with openai.OpenAI(api_key="synthetic-key",
-            http_client=httpx.Client(transport=httpx.MockTransport(respond))) as client:
-        monkeypatch.setattr("app.services.embedding_service.openai.OpenAI", lambda **_: client)
+        return httpx.Response(status, headers={"x-should-retry": "true"},
+                              json={"error": {"message": "synthetic-sensitive-detail"}})
+    with provider_client("synthetic-key", transport=httpx.MockTransport(respond)) as client:
+        monkeypatch.setattr("app.services.embedding_service.provider_client", lambda *_: client)
         with pytest.raises(AppError) as exc:
             _embed_via_openai(["synthetic"], Settings(openai_api_key="synthetic-key"))
     assert len(calls) == 1
@@ -154,10 +155,10 @@ def test_actual_async_sdk_auth_response_is_one_call_and_sanitized(status, stream
     calls = []
     def respond(request):
         calls.append(request.url.path)
-        return httpx.Response(status, json={"error": {"message": "synthetic-sensitive-detail"}})
+        return httpx.Response(status, headers={"x-should-retry": "true"},
+                              json={"error": {"message": "synthetic-sensitive-detail"}})
     async def run():
-        async with openai.AsyncOpenAI(api_key="synthetic-key",
-                http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond))) as client:
+        async with async_provider_client("synthetic-key", transport=httpx.MockTransport(respond)) as client:
             monkeypatch.setattr("app.services.llm_service._get_client", lambda _: client)
             settings = Settings(openai_api_key="synthetic-key")
             with pytest.raises(AppError) as exc:
@@ -209,12 +210,10 @@ def test_research_provider_auth_stops_after_first_call(
     calls = []
     def respond(request):
         calls.append(request.url.path)
-        return httpx.Response(403, json={"error": {"message": "synthetic-sensitive-detail"}})
-    real_client = openai.AsyncOpenAI(
-        api_key="synthetic-key",
-        http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)),
-    )
-    monkeypatch.setattr("openai.AsyncOpenAI", lambda **_: real_client)
+        return httpx.Response(403, headers={"x-should-retry": "true"},
+                              json={"error": {"message": "synthetic-sensitive-detail"}})
+    real_client = async_provider_client("synthetic-key", transport=httpx.MockTransport(respond))
+    monkeypatch.setattr("app.core.provider_clients.async_provider_client", lambda *_: real_client)
     fallback = Mock(side_effect=AssertionError("must not attempt tools or more models after auth failure"))
     monkeypatch.setattr("app.services.research_agent.tools.search_workspace_documents", fallback)
     monkeypatch.setattr("app.services.research_agent.tools.search_workspace_documents_fresh", fallback)
@@ -270,7 +269,7 @@ def test_ingestion_provider_auth_is_terminal_and_safe(db, mock_user, mock_runtim
     monkeypatch.setattr("app.routes.documents.document_crud.mark_document_failed", fail)
     # avoid rollback of outer fixture transaction, since failure happens before writes
     monkeypatch.setattr(db, "rollback", lambda: None)
-    _ingest_document_background(document_id=doc_id, temp_path=str(data), workspace_id=ws.id,
+    _ingest_document_background(document_id=doc_id, temp_path=str(data), workspace_id=str(ws.id),
                                 raw_text="synthetic text", settings=mock_runtime.settings)
     assert spy.call_count == 1
     sleep.assert_not_called()
@@ -304,10 +303,67 @@ def test_transient_sdk_rate_limit_can_retry_and_succeed(monkeypatch):
                          "finish_reason": "stop"}],
         })
     async def run():
-        async with openai.AsyncOpenAI(api_key="synthetic-key",
-                http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond))) as client:
+        async with async_provider_client("synthetic-key", transport=httpx.MockTransport(respond)) as client:
             monkeypatch.setattr("app.services.llm_service._get_client", lambda _: client)
             answer, _ = await generate_answer("Fixture?", ["Fixture"], Settings(openai_api_key="synthetic-key"))
             assert answer == "Fixture answer"
     asyncio.run(run())
     assert len(calls) == 2
+
+
+def test_document_status_preserves_only_safe_new_failure_message(auth_client, db, mock_user, mock_runtime):
+    headers = _headers(mock_user, mock_runtime)
+    response = auth_client.post("/workspaces", headers=headers,
+        json={"name": "Fixture provider error", "organization_id": str(mock_user._test_org_id)})
+    assert response.status_code == 201
+    ws = db.query(Workspace).filter(Workspace.id == response.json()["id"]).one()
+    doc = _document(db, ws)
+    doc.status = DocumentStatus.FAILED
+    doc.error_message = PROVIDER_AUTH_MESSAGE
+    db.flush()
+    result = auth_client.get(f"/documents/{doc.id}/status", headers=headers)
+    assert result.status_code == 200
+    assert result.json()["error_message"] == PROVIDER_AUTH_MESSAGE
+
+
+@pytest.mark.parametrize("path", ["/research", "/research/stream"])
+@pytest.mark.parametrize("status", [401, 403])
+def test_research_web_auth_failure_is_distinct_and_terminal(
+    path, status, auth_client, db, mock_user, mock_runtime, monkeypatch,
+):
+    mock_user.plan = UserPlan.PRO
+    db.flush()
+    headers = _headers(mock_user, mock_runtime)
+    ws = _own_workspace(auth_client, headers)
+    monkeypatch.setattr(mock_runtime.settings, "openai_api_key", "synthetic-key")
+    monkeypatch.setattr(mock_runtime.settings, "tavily_api_key", "synthetic-web-key")
+
+    model_calls = []
+    def model_respond(request):
+        model_calls.append(request.url.path)
+        assert len(model_calls) == 1, "No subsequent model call after denied web access"
+        return httpx.Response(200, json={
+            "id": "fixture", "object": "chat.completion", "created": 0, "model": "gpt-4o-mini",
+            "choices": [{"index": 0, "message": {"role": "assistant",
+                "content": '{"plan":"Fixture","queries":["Synthetic query"]}'}, "finish_reason": "stop"}],
+        })
+    real_client = async_provider_client("synthetic-key", transport=httpx.MockTransport(model_respond))
+    monkeypatch.setattr("app.core.provider_clients.async_provider_client", lambda *_: real_client)
+    monkeypatch.setattr("app.services.research_agent.tools.search_workspace_documents", lambda *a, **k: [])
+    monkeypatch.setattr("app.services.research_agent.tools.search_workspace_documents_fresh", lambda *a, **k: [])
+    web_calls = []
+    def mock_web(url, **kwargs):
+        web_calls.append(url)
+        return httpx.Response(status, json={"error": "synthetic-sensitive-web-detail"})
+    monkeypatch.setattr("httpx.post", mock_web)
+    try:
+        response = auth_client.post(path, headers=headers,
+            json={"workspace_id": ws, "topic": "Fixture topic", "include_web": True})
+    finally:
+        asyncio.run(real_client.close())
+    assert len(model_calls) == len(web_calls) == 1
+    assert "web_search_unavailable" in response.text
+    assert "Web search is temporarily unavailable." in response.text
+    assert "synthetic-sensitive-web-detail" not in response.text
+    assert "provider_unavailable" not in response.text
+    assert response.status_code == (200 if path.endswith("stream") else 503)

@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.exceptions import AppError
-from app.core.provider_errors import provider_auth_error
 
 logger = logging.getLogger(__name__)
 
@@ -106,7 +105,8 @@ def search_web(query: str, tavily_api_key: str, max_results: int = 5) -> list[di
             timeout=15.0,
         )
         if resp.status_code in (401, 403):
-            raise provider_auth_error()
+            raise AppError(503, "web_search_unavailable",
+                           "Web search is temporarily unavailable. Please try again later or contact support.")
         resp.raise_for_status()
         data = resp.json()
         return [

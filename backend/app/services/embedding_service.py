@@ -11,6 +11,7 @@ from app.core.cache import get_embedding_cache
 from app.core.config import Settings
 from app.core.exceptions import AppError
 from app.core.provider_errors import map_provider_error
+from app.core.provider_clients import provider_client
 
 OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
 logger = logging.getLogger(__name__)
@@ -28,7 +29,7 @@ def _embed_via_openai(texts: list[str], settings: Settings) -> list[list[float]]
             "openai_not_configured",
             "OPENAI_API_KEY is required for embeddings.",
         )
-    client = openai.OpenAI(api_key=settings.openai_api_key)
+    client = provider_client(settings.openai_api_key)
     try:
         response = client.embeddings.create(
             model=settings.embedding_model,

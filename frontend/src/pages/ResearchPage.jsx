@@ -106,7 +106,7 @@ export default function ResearchPage({ workspaceId, workspaceName, onChangeWorks
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body?.detail || body?.message || `Error ${res.status}`);
+        throw new Error(body?.error?.message || body?.detail || body?.message || `Error ${res.status}`);
       }
 
       const reader = res.body.getReader();
