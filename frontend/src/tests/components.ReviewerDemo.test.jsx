@@ -15,6 +15,7 @@ it('renders the checked-in retrieval passage verbatim and opens the exact suppor
   expect(evidence.querySelector('blockquote').textContent).toBe(sample.ranked[0].passage);
   expect(screen.getAllByText(sample.question)).toHaveLength(2);
   expect(trigger).toHaveTextContent('travel-policy.txt · § 2');
+  expect(evidence.querySelector('time')).toBeNull();
 });
 
 it('simulates no evidence and interruption, replays to recover, and makes no fetch requests', () => {
@@ -35,5 +36,21 @@ it('simulates no evidence and interruption, replays to recover, and makes no fet
     expect(fetch).not.toHaveBeenCalled();
   } finally {
     fetch.mockRestore();
+  }
+});
+
+
+it('shows both actual conflicting passages and dates, without naming a winning version', () => {
+  const { container } = render(<ReviewerDemo />);
+  fireEvent.click(screen.getByRole('button', { name: 'Conflicting versions' }));
+  expect(screen.getByRole('status')).toHaveTextContent("don't establish which version applies");
+  const caseResult = recording.cases.find(item => item.id === 'reviewer-conflict');
+  const cards = [...container.querySelectorAll('details.reviewer-demo-evidence')];
+  expect(cards).toHaveLength(2);
+  for (const [i, source] of caseResult.ranked.filter(item => caseResult.requiredPassageIds.includes(item.id)).entries()) {
+    fireEvent.click(cards[i].querySelector('summary'));
+    expect(cards[i]).toHaveAttribute('open');
+    expect(cards[i].querySelector('blockquote').textContent).toBe(source.passage);
+    expect(cards[i].querySelector('time')).toHaveAttribute('datetime', source.documentDate);
   }
 });

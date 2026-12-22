@@ -2,30 +2,207 @@
   "method": "Lexara BM25Plus + pgvector cosine + reciprocal rank fusion",
   "postgresMajor": 18,
   "pgvectorVersion": "0.8.2",
-  "passageCount": 6,
+  "passageCount": 20,
   "k": 3,
   "embeddingModel": "sentence-transformers/all-MiniLM-L6-v2",
   "embeddingCheckpoint": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
   "localEmbeddings": true,
   "generationUsed": false,
+  "evidenceLabels": "human-labeled synthetic fixtures; not classifier output",
   "metrics": {
-    "answerableCases": 5,
-    "hitAt1": 5,
-    "hitAtK": 5,
-    "mrrAtK": 1.0
+    "fused": {
+      "withEvidence": {
+        "cases": 20,
+        "hitAt1": 16,
+        "hitAtK": 20,
+        "fullCoverageAtK": 20,
+        "mrrAtK": 0.9
+      },
+      "byKind": {
+        "adjacent-clause": {
+          "cases": 6,
+          "hitAt1": 5,
+          "hitAtK": 6,
+          "fullCoverageAtK": 6,
+          "mrrAtK": 0.9167
+        },
+        "dated-version": {
+          "cases": 2,
+          "hitAt1": 1,
+          "hitAtK": 2,
+          "fullCoverageAtK": 2,
+          "mrrAtK": 0.75
+        },
+        "multi-passage": {
+          "cases": 1,
+          "hitAt1": 1,
+          "hitAtK": 1,
+          "fullCoverageAtK": 1,
+          "mrrAtK": 1.0
+        },
+        "paraphrase": {
+          "cases": 4,
+          "hitAt1": 2,
+          "hitAtK": 4,
+          "fullCoverageAtK": 4,
+          "mrrAtK": 0.75
+        },
+        "standard": {
+          "cases": 5,
+          "hitAt1": 5,
+          "hitAtK": 5,
+          "fullCoverageAtK": 5,
+          "mrrAtK": 1.0
+        },
+        "version-conflict": {
+          "cases": 2,
+          "hitAt1": 2,
+          "hitAtK": 2,
+          "fullCoverageAtK": 2,
+          "mrrAtK": 1.0
+        }
+      },
+      "noEvidenceCases": 4,
+      "noEvidenceCasesWithCandidates": 4
+    },
+    "bm25": {
+      "withEvidence": {
+        "cases": 20,
+        "hitAt1": 15,
+        "hitAtK": 19,
+        "fullCoverageAtK": 19,
+        "mrrAtK": 0.8333
+      },
+      "byKind": {
+        "adjacent-clause": {
+          "cases": 6,
+          "hitAt1": 5,
+          "hitAtK": 6,
+          "fullCoverageAtK": 6,
+          "mrrAtK": 0.8889
+        },
+        "dated-version": {
+          "cases": 2,
+          "hitAt1": 1,
+          "hitAtK": 2,
+          "fullCoverageAtK": 2,
+          "mrrAtK": 0.75
+        },
+        "multi-passage": {
+          "cases": 1,
+          "hitAt1": 1,
+          "hitAtK": 1,
+          "fullCoverageAtK": 1,
+          "mrrAtK": 1.0
+        },
+        "paraphrase": {
+          "cases": 4,
+          "hitAt1": 1,
+          "hitAtK": 3,
+          "fullCoverageAtK": 3,
+          "mrrAtK": 0.4583
+        },
+        "standard": {
+          "cases": 5,
+          "hitAt1": 5,
+          "hitAtK": 5,
+          "fullCoverageAtK": 5,
+          "mrrAtK": 1.0
+        },
+        "version-conflict": {
+          "cases": 2,
+          "hitAt1": 2,
+          "hitAtK": 2,
+          "fullCoverageAtK": 2,
+          "mrrAtK": 1.0
+        }
+      },
+      "noEvidenceCases": 4,
+      "noEvidenceCasesWithCandidates": 4
+    },
+    "vector": {
+      "withEvidence": {
+        "cases": 20,
+        "hitAt1": 17,
+        "hitAtK": 20,
+        "fullCoverageAtK": 20,
+        "mrrAtK": 0.9167
+      },
+      "byKind": {
+        "adjacent-clause": {
+          "cases": 6,
+          "hitAt1": 6,
+          "hitAtK": 6,
+          "fullCoverageAtK": 6,
+          "mrrAtK": 1.0
+        },
+        "dated-version": {
+          "cases": 2,
+          "hitAt1": 1,
+          "hitAtK": 2,
+          "fullCoverageAtK": 2,
+          "mrrAtK": 0.75
+        },
+        "multi-passage": {
+          "cases": 1,
+          "hitAt1": 1,
+          "hitAtK": 1,
+          "fullCoverageAtK": 1,
+          "mrrAtK": 1.0
+        },
+        "paraphrase": {
+          "cases": 4,
+          "hitAt1": 2,
+          "hitAtK": 4,
+          "fullCoverageAtK": 4,
+          "mrrAtK": 0.7083
+        },
+        "standard": {
+          "cases": 5,
+          "hitAt1": 5,
+          "hitAtK": 5,
+          "fullCoverageAtK": 5,
+          "mrrAtK": 1.0
+        },
+        "version-conflict": {
+          "cases": 2,
+          "hitAt1": 2,
+          "hitAtK": 2,
+          "fullCoverageAtK": 2,
+          "mrrAtK": 1.0
+        }
+      },
+      "noEvidenceCases": 4,
+      "noEvidenceCasesWithCandidates": 4
+    }
   },
   "cases": [
     {
       "id": "reviewer-answer",
       "question": "When are travel-expense claims due, and when do I need a receipt?",
-      "expectedPassageId": "travel-claims",
+      "kind": "standard",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "travel-claims"
+      ],
       "semanticCandidates": [
         "travel-claims",
+        "expense-disputes",
         "reimbursements",
+        "card-receipts",
+        "remote-travel",
+        "guest-equipment",
+        "laptop-repair",
         "time-off",
+        "sick-leave",
         "travel-booking",
-        "equipment",
-        "on-call"
+        "app-logs",
+        "incident-review"
+      ],
+      "bm25TopK": [
+        "travel-claims",
+        "train-booking",
+        "expense-disputes"
       ],
       "ranked": [
         {
@@ -37,31 +214,44 @@
         },
         {
           "rank": 2,
-          "id": "reimbursements",
+          "id": "expense-disputes",
           "section": "§ 5",
-          "file": "equipment-policy.txt",
-          "passage": "Reimbursement for personal equipment requires a manager's written approval."
+          "file": "travel-policy.txt",
+          "passage": "Dispute a rejected travel expense within 14 calendar days of the rejection notice."
         },
         {
           "rank": 3,
-          "id": "equipment",
+          "id": "card-receipts",
           "section": "§ 1",
-          "file": "equipment-policy.txt",
-          "passage": "Return your laptop and keycard to IT on your last working day."
+          "file": "travel-policy.txt",
+          "passage": "For a company credit card, upload all meal receipts within 5 business days, even when a meal costs less than $25."
         }
       ]
     },
     {
       "id": "reviewer-missing",
       "question": "What is the daily hotel allowance?",
-      "expectedPassageId": null,
+      "kind": "no-answer",
+      "evidenceStatus": "no-evidence",
+      "requiredPassageIds": [],
       "semanticCandidates": [
+        "remote-b",
+        "remote-a",
         "time-off",
+        "remote-travel",
         "travel-booking",
+        "expense-disputes",
+        "sick-leave",
         "travel-claims",
+        "train-booking",
         "reimbursements",
-        "equipment",
-        "on-call"
+        "backup-old",
+        "backup-current"
+      ],
+      "bm25TopK": [
+        "incident-review",
+        "travel-booking",
+        "remote-travel"
       ],
       "ranked": [
         {
@@ -73,31 +263,100 @@
         },
         {
           "rank": 2,
+          "id": "remote-travel",
+          "section": "§ 2",
+          "file": "remote-work-faq.txt",
+          "passage": "When working remotely while traveling, ask IT to review the destination before departure. This FAQ does not amend the remote workday policy."
+        },
+        {
+          "rank": 3,
           "id": "time-off",
           "section": "§ 4",
           "file": "leave-policy.txt",
           "passage": "Request planned annual leave at least 10 calendar days before the first day off."
+        }
+      ]
+    },
+    {
+      "id": "reviewer-conflict",
+      "question": "How many remote workdays per week are allowed? My files disagree.",
+      "kind": "version-conflict",
+      "evidenceStatus": "conflicting",
+      "requiredPassageIds": [
+        "remote-a",
+        "remote-b"
+      ],
+      "semanticCandidates": [
+        "remote-b",
+        "remote-a",
+        "remote-travel",
+        "time-off",
+        "app-logs",
+        "backup-old",
+        "backup-current",
+        "equipment",
+        "laptop-repair",
+        "sick-leave",
+        "card-receipts",
+        "guest-equipment"
+      ],
+      "bm25TopK": [
+        "remote-a",
+        "remote-b",
+        "app-logs"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "remote-a",
+          "section": "§ 2",
+          "documentDate": "2025-01-10",
+          "file": "remote-work-2025-01.txt",
+          "passage": "Document dated 2025-01-10. Up to two remote workdays per week are allowed with manager approval."
+        },
+        {
+          "rank": 2,
+          "id": "remote-b",
+          "section": "§ 2",
+          "documentDate": "2025-06-18",
+          "file": "remote-work-2025-06.txt",
+          "passage": "Document dated 2025-06-18. Up to three remote workdays per week are allowed with manager approval."
         },
         {
           "rank": 3,
-          "id": "on-call",
-          "section": "§ 1",
-          "file": "engineering-handbook.txt",
-          "passage": "The on-call engineer acknowledges a critical incident within 15 minutes."
+          "id": "remote-travel",
+          "section": "§ 2",
+          "file": "remote-work-faq.txt",
+          "passage": "When working remotely while traveling, ask IT to review the destination before departure. This FAQ does not amend the remote workday policy."
         }
       ]
     },
     {
       "id": "transport",
       "question": "Can I book flights through the travel desk?",
-      "expectedPassageId": "travel-booking",
+      "kind": "standard",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "travel-booking"
+      ],
       "semanticCandidates": [
         "travel-booking",
+        "remote-travel",
+        "train-booking",
+        "guest-equipment",
+        "laptop-repair",
         "travel-claims",
+        "remote-a",
+        "expense-disputes",
+        "remote-b",
         "reimbursements",
         "equipment",
-        "time-off",
-        "on-call"
+        "time-off"
+      ],
+      "bm25TopK": [
+        "travel-booking",
+        "train-booking",
+        "guest-equipment"
       ],
       "ranked": [
         {
@@ -109,31 +368,46 @@
         },
         {
           "rank": 2,
-          "id": "travel-claims",
-          "section": "§ 2",
+          "id": "train-booking",
+          "section": "§ 4",
           "file": "travel-policy.txt",
-          "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+          "passage": "Book train travel directly when a standard-class rail ticket costs less than $120."
         },
         {
           "rank": 3,
-          "id": "on-call",
-          "section": "§ 1",
-          "file": "engineering-handbook.txt",
-          "passage": "The on-call engineer acknowledges a critical incident within 15 minutes."
+          "id": "guest-equipment",
+          "section": "§ 2",
+          "file": "equipment-policy.txt",
+          "passage": "Visiting contractors return borrowed monitors to the front desk within 2 business days of leaving."
         }
       ]
     },
     {
       "id": "offboarding",
       "question": "When must I return my laptop and keycard?",
-      "expectedPassageId": "equipment",
+      "kind": "standard",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "equipment"
+      ],
       "semanticCandidates": [
         "equipment",
+        "laptop-repair",
+        "guest-equipment",
+        "backup-current",
+        "backup-old",
+        "app-logs",
         "travel-claims",
+        "remote-a",
         "time-off",
-        "reimbursements",
-        "travel-booking",
-        "on-call"
+        "card-receipts",
+        "remote-b",
+        "reimbursements"
+      ],
+      "bm25TopK": [
+        "equipment",
+        "guest-equipment",
+        "train-booking"
       ],
       "ranked": [
         {
@@ -145,31 +419,46 @@
         },
         {
           "rank": 2,
-          "id": "travel-claims",
+          "id": "guest-equipment",
           "section": "§ 2",
-          "file": "travel-policy.txt",
-          "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+          "file": "equipment-policy.txt",
+          "passage": "Visiting contractors return borrowed monitors to the front desk within 2 business days of leaving."
         },
         {
           "rank": 3,
-          "id": "time-off",
-          "section": "§ 4",
-          "file": "leave-policy.txt",
-          "passage": "Request planned annual leave at least 10 calendar days before the first day off."
+          "id": "laptop-repair",
+          "section": "§ 6",
+          "file": "equipment-policy.txt",
+          "passage": "For a broken company laptop, file an IT service ticket within one business day. The hardware replacement timeline depends on stock."
         }
       ]
     },
     {
       "id": "incidents",
       "question": "How soon does the on-call engineer acknowledge a critical incident?",
-      "expectedPassageId": "on-call",
+      "kind": "standard",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "on-call"
+      ],
       "semanticCandidates": [
         "on-call",
-        "reimbursements",
-        "time-off",
-        "travel-claims",
-        "travel-booking",
-        "equipment"
+        "incident-review",
+        "incident-updates",
+        "backup-old",
+        "laptop-repair",
+        "guest-equipment",
+        "backup-current",
+        "remote-a",
+        "remote-b",
+        "remote-travel",
+        "sick-leave",
+        "expense-disputes"
+      ],
+      "bm25TopK": [
+        "on-call",
+        "incident-review",
+        "incident-updates"
       ],
       "ranked": [
         {
@@ -181,31 +470,46 @@
         },
         {
           "rank": 2,
-          "id": "reimbursements",
-          "section": "§ 5",
-          "file": "equipment-policy.txt",
-          "passage": "Reimbursement for personal equipment requires a manager's written approval."
+          "id": "incident-review",
+          "section": "§ 3",
+          "file": "engineering-handbook.txt",
+          "passage": "Complete the post-incident review within 5 business days after a critical incident is resolved."
         },
         {
           "rank": 3,
-          "id": "equipment",
-          "section": "§ 1",
-          "file": "equipment-policy.txt",
-          "passage": "Return your laptop and keycard to IT on your last working day."
+          "id": "incident-updates",
+          "section": "§ 2",
+          "file": "engineering-handbook.txt",
+          "passage": "For a critical incident, publish a written stakeholder update every 30 minutes after the first acknowledgement."
         }
       ]
     },
     {
       "id": "annual-leave",
       "question": "How far in advance should I request planned annual leave?",
-      "expectedPassageId": "time-off",
+      "kind": "standard",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "time-off"
+      ],
       "semanticCandidates": [
         "time-off",
+        "sick-leave",
+        "remote-b",
+        "remote-a",
+        "backup-old",
+        "remote-travel",
+        "backup-current",
         "travel-claims",
-        "reimbursements",
+        "expense-disputes",
+        "guest-equipment",
+        "app-logs",
+        "laptop-repair"
+      ],
+      "bm25TopK": [
+        "time-off",
         "travel-booking",
-        "equipment",
-        "on-call"
+        "sick-leave"
       ],
       "ranked": [
         {
@@ -217,10 +521,214 @@
         },
         {
           "rank": 2,
+          "id": "sick-leave",
+          "section": "§ 5",
+          "file": "leave-policy.txt",
+          "passage": "Report unexpected sick leave to your manager as soon as possible on your first day away."
+        },
+        {
+          "rank": 3,
           "id": "travel-booking",
           "section": "§ 3",
           "file": "travel-policy.txt",
           "passage": "Book flights in economy class through the company's travel desk before the trip."
+        }
+      ]
+    },
+    {
+      "id": "paraphrase-claim",
+      "question": "I got back from a business trip. How long can I wait before filing for my money back?",
+      "kind": "paraphrase",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "travel-claims"
+      ],
+      "semanticCandidates": [
+        "travel-claims",
+        "expense-disputes",
+        "backup-old",
+        "time-off",
+        "app-logs",
+        "incident-review",
+        "card-receipts",
+        "laptop-repair",
+        "guest-equipment",
+        "backup-current",
+        "sick-leave",
+        "incident-updates"
+      ],
+      "bm25TopK": [
+        "travel-booking",
+        "card-receipts",
+        "laptop-repair"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "travel-claims",
+          "section": "§ 2",
+          "file": "travel-policy.txt",
+          "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+        },
+        {
+          "rank": 2,
+          "id": "card-receipts",
+          "section": "§ 1",
+          "file": "travel-policy.txt",
+          "passage": "For a company credit card, upload all meal receipts within 5 business days, even when a meal costs less than $25."
+        },
+        {
+          "rank": 3,
+          "id": "incident-review",
+          "section": "§ 3",
+          "file": "engineering-handbook.txt",
+          "passage": "Complete the post-incident review within 5 business days after a critical incident is resolved."
+        }
+      ]
+    },
+    {
+      "id": "paraphrase-equipment",
+      "question": "I'm leaving the company. Which access and computing items do I hand back?",
+      "kind": "paraphrase",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "equipment"
+      ],
+      "semanticCandidates": [
+        "guest-equipment",
+        "laptop-repair",
+        "equipment",
+        "reimbursements",
+        "travel-booking",
+        "app-logs",
+        "time-off",
+        "remote-a",
+        "remote-b",
+        "remote-travel",
+        "backup-old",
+        "sick-leave"
+      ],
+      "bm25TopK": [
+        "guest-equipment",
+        "equipment",
+        "travel-booking"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "guest-equipment",
+          "section": "§ 2",
+          "file": "equipment-policy.txt",
+          "passage": "Visiting contractors return borrowed monitors to the front desk within 2 business days of leaving."
+        },
+        {
+          "rank": 2,
+          "id": "equipment",
+          "section": "§ 1",
+          "file": "equipment-policy.txt",
+          "passage": "Return your laptop and keycard to IT on your last working day."
+        },
+        {
+          "rank": 3,
+          "id": "laptop-repair",
+          "section": "§ 6",
+          "file": "equipment-policy.txt",
+          "passage": "For a broken company laptop, file an IT service ticket within one business day. The hardware replacement timeline depends on stock."
+        }
+      ]
+    },
+    {
+      "id": "paraphrase-oncall",
+      "question": "What's the first-response clock when a serious incident pages us?",
+      "kind": "paraphrase",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "on-call"
+      ],
+      "semanticCandidates": [
+        "incident-updates",
+        "on-call",
+        "incident-review",
+        "backup-old",
+        "sick-leave",
+        "backup-current",
+        "time-off",
+        "remote-a",
+        "laptop-repair",
+        "remote-b",
+        "guest-equipment",
+        "remote-travel"
+      ],
+      "bm25TopK": [
+        "incident-updates",
+        "incident-review",
+        "on-call"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "incident-updates",
+          "section": "§ 2",
+          "file": "engineering-handbook.txt",
+          "passage": "For a critical incident, publish a written stakeholder update every 30 minutes after the first acknowledgement."
+        },
+        {
+          "rank": 2,
+          "id": "on-call",
+          "section": "§ 1",
+          "file": "engineering-handbook.txt",
+          "passage": "The on-call engineer acknowledges a critical incident within 15 minutes."
+        },
+        {
+          "rank": 3,
+          "id": "incident-review",
+          "section": "§ 3",
+          "file": "engineering-handbook.txt",
+          "passage": "Complete the post-incident review within 5 business days after a critical incident is resolved."
+        }
+      ]
+    },
+    {
+      "id": "paraphrase-leave",
+      "question": "How much notice do I give before taking a planned holiday?",
+      "kind": "paraphrase",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "time-off"
+      ],
+      "semanticCandidates": [
+        "time-off",
+        "sick-leave",
+        "travel-claims",
+        "expense-disputes",
+        "card-receipts",
+        "remote-b",
+        "remote-a",
+        "remote-travel",
+        "incident-updates",
+        "guest-equipment",
+        "reimbursements",
+        "incident-review"
+      ],
+      "bm25TopK": [
+        "time-off",
+        "expense-disputes",
+        "travel-booking"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "time-off",
+          "section": "§ 4",
+          "file": "leave-policy.txt",
+          "passage": "Request planned annual leave at least 10 calendar days before the first day off."
+        },
+        {
+          "rank": 2,
+          "id": "expense-disputes",
+          "section": "§ 5",
+          "file": "travel-policy.txt",
+          "passage": "Dispute a rejected travel expense within 14 calendar days of the rejection notice."
         },
         {
           "rank": 3,
@@ -228,6 +736,676 @@
           "section": "§ 2",
           "file": "travel-policy.txt",
           "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+        }
+      ]
+    },
+    {
+      "id": "adjacent-card",
+      "question": "When must I upload a meal receipt paid with the corporate card, even under $25?",
+      "kind": "adjacent-clause",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "card-receipts"
+      ],
+      "semanticCandidates": [
+        "card-receipts",
+        "travel-claims",
+        "reimbursements",
+        "remote-a",
+        "remote-b",
+        "travel-booking",
+        "laptop-repair",
+        "time-off",
+        "backup-current",
+        "incident-updates",
+        "backup-old",
+        "remote-travel"
+      ],
+      "bm25TopK": [
+        "card-receipts",
+        "travel-claims",
+        "train-booking"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "card-receipts",
+          "section": "§ 1",
+          "file": "travel-policy.txt",
+          "passage": "For a company credit card, upload all meal receipts within 5 business days, even when a meal costs less than $25."
+        },
+        {
+          "rank": 2,
+          "id": "travel-claims",
+          "section": "§ 2",
+          "file": "travel-policy.txt",
+          "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+        },
+        {
+          "rank": 3,
+          "id": "remote-a",
+          "section": "§ 2",
+          "documentDate": "2025-01-10",
+          "file": "remote-work-2025-01.txt",
+          "passage": "Document dated 2025-01-10. Up to two remote workdays per week are allowed with manager approval."
+        }
+      ]
+    },
+    {
+      "id": "adjacent-train",
+      "question": "Can I buy a $100 standard-class train ticket without the travel desk?",
+      "kind": "adjacent-clause",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "train-booking"
+      ],
+      "semanticCandidates": [
+        "train-booking",
+        "travel-booking",
+        "reimbursements",
+        "laptop-repair",
+        "guest-equipment",
+        "travel-claims",
+        "expense-disputes",
+        "remote-a",
+        "remote-travel",
+        "remote-b",
+        "equipment",
+        "sick-leave"
+      ],
+      "bm25TopK": [
+        "train-booking",
+        "travel-booking",
+        "expense-disputes"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "train-booking",
+          "section": "§ 4",
+          "file": "travel-policy.txt",
+          "passage": "Book train travel directly when a standard-class rail ticket costs less than $120."
+        },
+        {
+          "rank": 2,
+          "id": "travel-booking",
+          "section": "§ 3",
+          "file": "travel-policy.txt",
+          "passage": "Book flights in economy class through the company's travel desk before the trip."
+        },
+        {
+          "rank": 3,
+          "id": "laptop-repair",
+          "section": "§ 6",
+          "file": "equipment-policy.txt",
+          "passage": "For a broken company laptop, file an IT service ticket within one business day. The hardware replacement timeline depends on stock."
+        }
+      ]
+    },
+    {
+      "id": "adjacent-reject",
+      "question": "When must I appeal the rejection of a travel expense already submitted?",
+      "kind": "adjacent-clause",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "expense-disputes"
+      ],
+      "semanticCandidates": [
+        "expense-disputes",
+        "travel-claims",
+        "reimbursements",
+        "remote-travel",
+        "time-off",
+        "incident-review",
+        "backup-current",
+        "travel-booking",
+        "guest-equipment",
+        "incident-updates",
+        "sick-leave",
+        "laptop-repair"
+      ],
+      "bm25TopK": [
+        "expense-disputes",
+        "travel-claims",
+        "train-booking"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "expense-disputes",
+          "section": "§ 5",
+          "file": "travel-policy.txt",
+          "passage": "Dispute a rejected travel expense within 14 calendar days of the rejection notice."
+        },
+        {
+          "rank": 2,
+          "id": "travel-claims",
+          "section": "§ 2",
+          "file": "travel-policy.txt",
+          "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+        },
+        {
+          "rank": 3,
+          "id": "remote-travel",
+          "section": "§ 2",
+          "file": "remote-work-faq.txt",
+          "passage": "When working remotely while traveling, ask IT to review the destination before departure. This FAQ does not amend the remote workday policy."
+        }
+      ]
+    },
+    {
+      "id": "adjacent-incident",
+      "question": "How often do stakeholders get updates once a critical incident is acknowledged?",
+      "kind": "adjacent-clause",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "incident-updates"
+      ],
+      "semanticCandidates": [
+        "incident-updates",
+        "incident-review",
+        "on-call",
+        "backup-old",
+        "backup-current",
+        "laptop-repair",
+        "remote-b",
+        "remote-a",
+        "app-logs",
+        "card-receipts",
+        "reimbursements",
+        "travel-claims"
+      ],
+      "bm25TopK": [
+        "incident-review",
+        "on-call",
+        "incident-updates"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "incident-review",
+          "section": "§ 3",
+          "file": "engineering-handbook.txt",
+          "passage": "Complete the post-incident review within 5 business days after a critical incident is resolved."
+        },
+        {
+          "rank": 2,
+          "id": "incident-updates",
+          "section": "§ 2",
+          "file": "engineering-handbook.txt",
+          "passage": "For a critical incident, publish a written stakeholder update every 30 minutes after the first acknowledgement."
+        },
+        {
+          "rank": 3,
+          "id": "on-call",
+          "section": "§ 1",
+          "file": "engineering-handbook.txt",
+          "passage": "The on-call engineer acknowledges a critical incident within 15 minutes."
+        }
+      ]
+    },
+    {
+      "id": "adjacent-sick",
+      "question": "I woke up sick. When should I tell my manager I need leave?",
+      "kind": "adjacent-clause",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "sick-leave"
+      ],
+      "semanticCandidates": [
+        "sick-leave",
+        "time-off",
+        "remote-b",
+        "equipment",
+        "remote-a",
+        "guest-equipment",
+        "remote-travel",
+        "incident-review",
+        "reimbursements",
+        "incident-updates",
+        "backup-old",
+        "on-call"
+      ],
+      "bm25TopK": [
+        "sick-leave",
+        "remote-a",
+        "remote-b"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "sick-leave",
+          "section": "§ 5",
+          "file": "leave-policy.txt",
+          "passage": "Report unexpected sick leave to your manager as soon as possible on your first day away."
+        },
+        {
+          "rank": 2,
+          "id": "time-off",
+          "section": "§ 4",
+          "file": "leave-policy.txt",
+          "passage": "Request planned annual leave at least 10 calendar days before the first day off."
+        },
+        {
+          "rank": 3,
+          "id": "remote-b",
+          "section": "§ 2",
+          "documentDate": "2025-06-18",
+          "file": "remote-work-2025-06.txt",
+          "passage": "Document dated 2025-06-18. Up to three remote workdays per week are allowed with manager approval."
+        }
+      ]
+    },
+    {
+      "id": "adjacent-app-logs",
+      "question": "How many days should we keep application logs, not automated backups?",
+      "kind": "adjacent-clause",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "app-logs"
+      ],
+      "semanticCandidates": [
+        "app-logs",
+        "backup-old",
+        "backup-current",
+        "incident-updates",
+        "time-off",
+        "laptop-repair",
+        "remote-b",
+        "remote-a",
+        "guest-equipment",
+        "card-receipts",
+        "incident-review",
+        "travel-claims"
+      ],
+      "bm25TopK": [
+        "app-logs",
+        "backup-old",
+        "backup-current"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "app-logs",
+          "section": "§ 8",
+          "file": "backup-retention-2025.txt",
+          "passage": "Keep application logs for fourteen days. Backups are governed separately by § 7."
+        },
+        {
+          "rank": 2,
+          "id": "backup-old",
+          "section": "§ 7",
+          "documentDate": "2024-10-01",
+          "file": "backup-retention-2024.txt",
+          "passage": "Effective 2024-10-01 through 2025-03-31. Keep automated backups for seven days."
+        },
+        {
+          "rank": 3,
+          "id": "backup-current",
+          "section": "§ 7",
+          "documentDate": "2025-04-01",
+          "file": "backup-retention-2025.txt",
+          "passage": "Effective 2025-04-01. This edition replaces the October 2024 rule. Keep automated backups for thirty days."
+        }
+      ]
+    },
+    {
+      "id": "dated-historical",
+      "question": "As of February 2025, for how long did we keep automated backups?",
+      "kind": "dated-version",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "backup-old"
+      ],
+      "semanticCandidates": [
+        "backup-old",
+        "backup-current",
+        "app-logs",
+        "remote-a",
+        "remote-b",
+        "laptop-repair",
+        "time-off",
+        "guest-equipment",
+        "incident-updates",
+        "card-receipts",
+        "incident-review",
+        "travel-claims"
+      ],
+      "bm25TopK": [
+        "backup-old",
+        "backup-current",
+        "app-logs"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "backup-old",
+          "section": "§ 7",
+          "documentDate": "2024-10-01",
+          "file": "backup-retention-2024.txt",
+          "passage": "Effective 2024-10-01 through 2025-03-31. Keep automated backups for seven days."
+        },
+        {
+          "rank": 2,
+          "id": "backup-current",
+          "section": "§ 7",
+          "documentDate": "2025-04-01",
+          "file": "backup-retention-2025.txt",
+          "passage": "Effective 2025-04-01. This edition replaces the October 2024 rule. Keep automated backups for thirty days."
+        },
+        {
+          "rank": 3,
+          "id": "app-logs",
+          "section": "§ 8",
+          "file": "backup-retention-2025.txt",
+          "passage": "Keep application logs for fourteen days. Backups are governed separately by § 7."
+        }
+      ]
+    },
+    {
+      "id": "dated-replacement",
+      "question": "As of April 2025, for how long do we keep automated backups?",
+      "kind": "dated-version",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "backup-current"
+      ],
+      "semanticCandidates": [
+        "backup-old",
+        "backup-current",
+        "app-logs",
+        "remote-a",
+        "remote-b",
+        "laptop-repair",
+        "incident-updates",
+        "time-off",
+        "guest-equipment",
+        "card-receipts",
+        "incident-review",
+        "travel-claims"
+      ],
+      "bm25TopK": [
+        "backup-old",
+        "backup-current",
+        "app-logs"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "backup-old",
+          "section": "§ 7",
+          "documentDate": "2024-10-01",
+          "file": "backup-retention-2024.txt",
+          "passage": "Effective 2024-10-01 through 2025-03-31. Keep automated backups for seven days."
+        },
+        {
+          "rank": 2,
+          "id": "backup-current",
+          "section": "§ 7",
+          "documentDate": "2025-04-01",
+          "file": "backup-retention-2025.txt",
+          "passage": "Effective 2025-04-01. This edition replaces the October 2024 rule. Keep automated backups for thirty days."
+        },
+        {
+          "rank": 3,
+          "id": "app-logs",
+          "section": "§ 8",
+          "file": "backup-retention-2025.txt",
+          "passage": "Keep application logs for fourteen days. Backups are governed separately by § 7."
+        }
+      ]
+    },
+    {
+      "id": "conflict-unnamed",
+      "question": "Do the remote work rules consistently allow three telework days every week?",
+      "kind": "version-conflict",
+      "evidenceStatus": "conflicting",
+      "requiredPassageIds": [
+        "remote-a",
+        "remote-b"
+      ],
+      "semanticCandidates": [
+        "remote-b",
+        "remote-a",
+        "remote-travel",
+        "backup-old",
+        "time-off",
+        "backup-current",
+        "app-logs",
+        "laptop-repair",
+        "on-call",
+        "guest-equipment",
+        "equipment",
+        "incident-updates"
+      ],
+      "bm25TopK": [
+        "remote-b",
+        "remote-a",
+        "incident-updates"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "remote-b",
+          "section": "§ 2",
+          "documentDate": "2025-06-18",
+          "file": "remote-work-2025-06.txt",
+          "passage": "Document dated 2025-06-18. Up to three remote workdays per week are allowed with manager approval."
+        },
+        {
+          "rank": 2,
+          "id": "remote-a",
+          "section": "§ 2",
+          "documentDate": "2025-01-10",
+          "file": "remote-work-2025-01.txt",
+          "passage": "Document dated 2025-01-10. Up to two remote workdays per week are allowed with manager approval."
+        },
+        {
+          "rank": 3,
+          "id": "remote-travel",
+          "section": "§ 2",
+          "file": "remote-work-faq.txt",
+          "passage": "When working remotely while traveling, ask IT to review the destination before departure. This FAQ does not amend the remote workday policy."
+        }
+      ]
+    },
+    {
+      "id": "multiple-status",
+      "question": "For a critical incident, when is the initial acknowledgement and how often are stakeholder updates?",
+      "kind": "multi-passage",
+      "evidenceStatus": "supported",
+      "requiredPassageIds": [
+        "on-call",
+        "incident-updates"
+      ],
+      "semanticCandidates": [
+        "incident-updates",
+        "on-call",
+        "incident-review",
+        "backup-old",
+        "backup-current",
+        "laptop-repair",
+        "remote-a",
+        "remote-b",
+        "card-receipts",
+        "reimbursements",
+        "app-logs",
+        "travel-claims"
+      ],
+      "bm25TopK": [
+        "incident-updates",
+        "incident-review",
+        "on-call"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "incident-updates",
+          "section": "§ 2",
+          "file": "engineering-handbook.txt",
+          "passage": "For a critical incident, publish a written stakeholder update every 30 minutes after the first acknowledgement."
+        },
+        {
+          "rank": 2,
+          "id": "on-call",
+          "section": "§ 1",
+          "file": "engineering-handbook.txt",
+          "passage": "The on-call engineer acknowledges a critical incident within 15 minutes."
+        },
+        {
+          "rank": 3,
+          "id": "incident-review",
+          "section": "§ 3",
+          "file": "engineering-handbook.txt",
+          "passage": "Complete the post-incident review within 5 business days after a critical incident is resolved."
+        }
+      ]
+    },
+    {
+      "id": "missing-laptop",
+      "question": "What is the maximum wait time for a replacement laptop after a service ticket?",
+      "kind": "no-answer",
+      "evidenceStatus": "no-evidence",
+      "requiredPassageIds": [],
+      "semanticCandidates": [
+        "laptop-repair",
+        "incident-review",
+        "equipment",
+        "guest-equipment",
+        "on-call",
+        "travel-claims",
+        "card-receipts",
+        "time-off",
+        "remote-b",
+        "backup-old",
+        "remote-a",
+        "expense-disputes"
+      ],
+      "bm25TopK": [
+        "laptop-repair",
+        "incident-review",
+        "incident-updates"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "laptop-repair",
+          "section": "§ 6",
+          "file": "equipment-policy.txt",
+          "passage": "For a broken company laptop, file an IT service ticket within one business day. The hardware replacement timeline depends on stock."
+        },
+        {
+          "rank": 2,
+          "id": "incident-review",
+          "section": "§ 3",
+          "file": "engineering-handbook.txt",
+          "passage": "Complete the post-incident review within 5 business days after a critical incident is resolved."
+        },
+        {
+          "rank": 3,
+          "id": "travel-claims",
+          "section": "§ 2",
+          "file": "travel-policy.txt",
+          "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+        }
+      ]
+    },
+    {
+      "id": "missing-leave",
+      "question": "How many days of paid annual leave do employees receive per year?",
+      "kind": "no-answer",
+      "evidenceStatus": "no-evidence",
+      "requiredPassageIds": [],
+      "semanticCandidates": [
+        "time-off",
+        "remote-b",
+        "remote-a",
+        "guest-equipment",
+        "sick-leave",
+        "backup-old",
+        "travel-claims",
+        "backup-current",
+        "remote-travel",
+        "app-logs",
+        "expense-disputes",
+        "laptop-repair"
+      ],
+      "bm25TopK": [
+        "time-off",
+        "expense-disputes",
+        "guest-equipment"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "time-off",
+          "section": "§ 4",
+          "file": "leave-policy.txt",
+          "passage": "Request planned annual leave at least 10 calendar days before the first day off."
+        },
+        {
+          "rank": 2,
+          "id": "guest-equipment",
+          "section": "§ 2",
+          "file": "equipment-policy.txt",
+          "passage": "Visiting contractors return borrowed monitors to the front desk within 2 business days of leaving."
+        },
+        {
+          "rank": 3,
+          "id": "remote-b",
+          "section": "§ 2",
+          "documentDate": "2025-06-18",
+          "file": "remote-work-2025-06.txt",
+          "passage": "Document dated 2025-06-18. Up to three remote workdays per week are allowed with manager approval."
+        }
+      ]
+    },
+    {
+      "id": "missing-destination",
+      "question": "Is working remotely from Argentina prohibited?",
+      "kind": "no-answer",
+      "evidenceStatus": "no-evidence",
+      "requiredPassageIds": [],
+      "semanticCandidates": [
+        "remote-travel",
+        "remote-a",
+        "remote-b",
+        "sick-leave",
+        "time-off",
+        "reimbursements",
+        "travel-booking",
+        "on-call",
+        "equipment",
+        "guest-equipment",
+        "laptop-repair",
+        "expense-disputes"
+      ],
+      "bm25TopK": [
+        "remote-travel",
+        "incident-review",
+        "equipment"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "remote-travel",
+          "section": "§ 2",
+          "file": "remote-work-faq.txt",
+          "passage": "When working remotely while traveling, ask IT to review the destination before departure. This FAQ does not amend the remote workday policy."
+        },
+        {
+          "rank": 2,
+          "id": "equipment",
+          "section": "§ 1",
+          "file": "equipment-policy.txt",
+          "passage": "Return your laptop and keycard to IT on your last working day."
+        },
+        {
+          "rank": 3,
+          "id": "incident-review",
+          "section": "§ 3",
+          "file": "engineering-handbook.txt",
+          "passage": "Complete the post-incident review within 5 business days after a critical incident is resolved."
         }
       ]
     }

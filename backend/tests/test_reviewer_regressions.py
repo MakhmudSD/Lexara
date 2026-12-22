@@ -99,6 +99,21 @@ def test_stream_sources_are_exact_and_no_model_is_needed(
     assert events[-1]["data"]["mode"] == "retrieval"
 
 
+@pytest.mark.parametrize(("provider_key", "expected"), [(None, "provider_unavailable"), ("fixture-only", "no_candidates")])
+def test_stream_distinguishes_disabled_provider_from_empty_search(
+    auth_client, mock_user, mock_runtime, monkeypatch, provider_key, expected,
+):
+    headers = auth(mock_user, mock_runtime)
+    ws = workspace(auth_client, mock_user, headers)
+    monkeypatch.setattr(mock_runtime.settings, "openai_api_key", provider_key)
+    monkeypatch.setattr("app.routes.chat.query_workspace", lambda *args, **kwargs: [])
+    response = auth_client.post("/chat/stream", headers=headers, json={"workspace_id": ws, "question": "When is it due?"})
+    events = sse(response)
+    assert [event["type"] for event in events] == ["sources", "done"]
+    assert events[0]["data"] == []
+    assert events[-1]["data"]["reason"] == expected
+
+
 def test_stream_masks_unexpected_provider_failure(auth_client, mock_user, mock_runtime, monkeypatch):
     headers = auth(mock_user, mock_runtime)
     ws = workspace(auth_client, mock_user, headers)
