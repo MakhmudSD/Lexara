@@ -9,11 +9,12 @@ from functools import lru_cache
 from typing import Any
 
 import httpx
-from openai import APIError, APIStatusError, APITimeoutError, AsyncOpenAI, RateLimitError
+from openai import APIStatusError, AsyncOpenAI, RateLimitError
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from app.core.config import Settings
 from app.core.exceptions import AppError
+from app.core.provider_errors import map_provider_error
 
 logger = logging.getLogger(__name__)
 
@@ -310,7 +311,7 @@ async def _create_completion(
     except APIStatusError as exc:
         if exc.status_code in {429, 500}:
             raise
-        raise AppError(502, "llm_error", str(exc)) from exc
+        raise map_provider_error(exc) from None
 
 
 @retry(
@@ -338,27 +339,11 @@ async def _create_stream_completion(
     except APIStatusError as exc:
         if exc.status_code in {429, 500}:
             raise
-        raise AppError(502, "llm_error", str(exc)) from exc
+        raise map_provider_error(exc) from None
 
 
 def _map_openai_error(exc: Exception) -> AppError:
-    if isinstance(exc, RateLimitError):
-        return AppError(
-            429,
-            "rate_limited",
-            "OpenAI rate limit reached. Please wait a moment and try again.",
-        )
-    if isinstance(exc, APITimeoutError):
-        return AppError(
-            504,
-            "llm_timeout",
-            "LLM response timed out. Try a shorter question.",
-        )
-    if isinstance(exc, APIError):
-        return AppError(502, "llm_error", str(exc))
-    if isinstance(exc, AppError):
-        return exc
-    return AppError(502, "llm_error", str(exc))
+    return map_provider_error(exc)
 
 
 async def generate_answer(

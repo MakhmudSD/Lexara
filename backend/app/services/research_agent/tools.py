@@ -8,6 +8,8 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.core.exceptions import AppError
+from app.core.provider_errors import provider_auth_error
 
 logger = logging.getLogger(__name__)
 
@@ -43,15 +45,23 @@ def search_workspace_documents_fresh(
     workspace_id: UUID,
     query: str,
     top_k: int = 5,
+    *,
+    user_id: str,
 ) -> list[dict]:
     """Search workspace documents using a fresh DB session (safe inside async generators)."""
     from app.db import SessionLocal
     from app.core.config import get_settings
     from app.services.query_service import query_workspace
+    from app.db.models import User
+    from app.routes.workspaces import _assert_workspace_access
 
     settings = get_settings()
     db = SessionLocal()
     try:
+        user = db.query(User).filter(User.id == user_id, User.is_active.is_(True)).first()
+        if user is None:
+            raise AppError(401, "invalid_token", "Invalid or expired token.")
+        _assert_workspace_access(workspace_id, user, db)
         results = query_workspace(
             db=db,
             settings=settings,
@@ -67,9 +77,12 @@ def search_workspace_documents_fresh(
             }
             for r in results
         ]
+    except AppError:
+        # Authorization and provider failures are terminal, not empty evidence.
+        raise
     except Exception as exc:
-        logger.warning("workspace_search_fresh_failed: %s", exc)
-        return []
+        logger.warning("workspace_search_fresh_failed error_type=%s", type(exc).__name__)
+        raise AppError(503, "retrieval_unavailable", "Document search is temporarily unavailable.") from None
     finally:
         db.close()
 
@@ -92,6 +105,8 @@ def search_web(query: str, tavily_api_key: str, max_results: int = 5) -> list[di
             },
             timeout=15.0,
         )
+        if resp.status_code in (401, 403):
+            raise provider_auth_error()
         resp.raise_for_status()
         data = resp.json()
         return [
@@ -103,6 +118,8 @@ def search_web(query: str, tavily_api_key: str, max_results: int = 5) -> list[di
             }
             for r in data.get("results", [])
         ]
+    except AppError:
+        raise
     except Exception as exc:
-        logger.warning("Tavily web search failed: %s", exc)
+        logger.warning("Tavily web search failed error_type=%s", type(exc).__name__)
         return []
