@@ -43,7 +43,7 @@ jobs:
   backend:
     name: Backend
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: backend
@@ -58,9 +58,68 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
-          python -m pip install -r requirements.txt pytest pytest-asyncio
+          cache-dependency-path: backend/requirements-runtime-linux-x86_64.txt
+      - name: Install pinned runtime and test dependencies
+        run: python -m pip install -r requirements-runtime-linux-x86_64.txt pytest==9.2.0 pytest-asyncio==1.5.0
+      - run: python -m pip check
       - run: python -m pytest -q
+
+  backend-image:
+    name: Backend image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Build production image and report size
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 -t lexara:production .
+          after=$(docker image inspect lexara:production --format '{{.Size}}')
+          printf 'Production image (bytes, Linux amd64): %s\n' "$after" | tee -a "$GITHUB_STEP_SUMMARY"
+          printf 'CANDIDATE_BYTES=%s\n' "$after" >> "$GITHUB_ENV"
+      - name: Verify production image offline
+        run: |
+          docker run --rm --network none \
+            -e OPENAI_API_KEY= -e DATABASE_URL=sqlite:////tmp/lexara-import.db \
+            -e UPLOADS_DATA_DIR=/tmp/lexara-uploads \
+            -e JWT_SECRET_KEY=synthetic-ci-import-only-32-chars \
+            -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 \
+            lexara:production python -c "import app.main; import importlib.util as u; assert all(u.find_spec(n) is None for n in ('torch', 'sentence_transformers', 'faiss', 'pytest'))"
+      - name: Build test-only derivative and run offline suite
+        run: |
+          docker build --platform linux/amd64 --target ci-test -t lexara:ci-test .
+          # These immutable synthetic fixtures live next to backend/ in the
+          # repository; mount only them, not the checkout or a real database.
+          docker run --rm --network none \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/evals/effective_dates/v1,dst=/evals/effective_dates/v1,readonly" \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/frontend/src/data/reviewer-retrieval.json,dst=/frontend/src/data/reviewer-retrieval.json,readonly" \
+            -e OPENAI_API_KEY= -e DATABASE_URL=sqlite:////tmp/lexara-tests.db \
+            -e JWT_SECRET_KEY=synthetic-ci-tests-only-32-chars \
+            -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 \
+            lexara:ci-test python -m pytest -q
+      - name: Measure prior image (only when Dockerfile changes from unpinned base)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if git show "$BASE_SHA:backend/Dockerfile" | grep -Fxq 'COPY requirements.txt .'; then
+            legacy=$(mktemp)
+            git show "$BASE_SHA:backend/Dockerfile" > "$legacy"
+            # Candidate evidence is already recorded. Release its image layers
+            # before the old CUDA/transformer dependencies are installed.
+            docker image rm lexara:ci-test lexara:production
+            docker builder prune -af
+            docker build --platform linux/amd64 -f "$legacy" -t lexara:baseline .
+            before=$(docker image inspect lexara:baseline --format '{{.Size}}')
+            printf 'Baseline image (bytes, Linux amd64): %s\n' "$before" | tee -a "$GITHUB_STEP_SUMMARY"
+            printf 'Reduction (bytes): %s\n' "$((before-CANDIDATE_BYTES))" | tee -a "$GITHUB_STEP_SUMMARY"
+            docker image rm lexara:baseline
+            rm "$legacy"
+          fi
