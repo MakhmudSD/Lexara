@@ -32,7 +32,13 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - run: npm run build
+      - run: node --test ../scripts/check-release.test.mjs
+      - name: Build and stamp the checked-out commit
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          VERCEL_GIT_COMMIT_SHA="$GITHUB_SHA" npm run build
+      - name: Verify stamped release manifest
+        run: node -e 'const r = require("./dist/release.json"); if (r.revision !== process.env.GITHUB_SHA) process.exit(1)'
 
   backend:
     name: Backend
@@ -42,8 +48,6 @@ jobs:
       run:
         working-directory: backend
     env:
-      DATABASE_URL: sqlite:///./test_rag.db
-      JWT_SECRET_KEY: test-secret-key-for-tests-only-32c
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
     steps:

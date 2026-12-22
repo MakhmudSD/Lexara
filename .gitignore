@@ -5,6 +5,7 @@ __pycache__/
 *.so
 .Python
 venv/
+.venv/
 .env
 *.egg-info/
 dist/
@@ -32,16 +33,9 @@ Thumbs.db
 .env.production
 .env.development
 .env.*.local
-backend/venv/
 backend/data/
+backend/test_rag.db
 .pytest_cache/
-**/__pycache__/
-*.pyc
-backend/venv/
-backend/data/
-.pytest_cache/
-**/__pycache__/
-*.pyc
 council-report*.html
 council-transcript*.md
 studio-web/
