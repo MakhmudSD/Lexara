@@ -1,0 +1,235 @@
+{
+  "method": "Lexara BM25Plus + pgvector cosine + reciprocal rank fusion",
+  "postgresMajor": 18,
+  "pgvectorVersion": "0.8.2",
+  "passageCount": 6,
+  "k": 3,
+  "embeddingModel": "sentence-transformers/all-MiniLM-L6-v2",
+  "embeddingCheckpoint": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+  "localEmbeddings": true,
+  "generationUsed": false,
+  "metrics": {
+    "answerableCases": 5,
+    "hitAt1": 5,
+    "hitAtK": 5,
+    "mrrAtK": 1.0
+  },
+  "cases": [
+    {
+      "id": "reviewer-answer",
+      "question": "When are travel-expense claims due, and when do I need a receipt?",
+      "expectedPassageId": "travel-claims",
+      "semanticCandidates": [
+        "travel-claims",
+        "reimbursements",
+        "time-off",
+        "travel-booking",
+        "equipment",
+        "on-call"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "travel-claims",
+          "section": "§ 2",
+          "file": "travel-policy.txt",
+          "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+        },
+        {
+          "rank": 2,
+          "id": "reimbursements",
+          "section": "§ 5",
+          "file": "equipment-policy.txt",
+          "passage": "Reimbursement for personal equipment requires a manager's written approval."
+        },
+        {
+          "rank": 3,
+          "id": "equipment",
+          "section": "§ 1",
+          "file": "equipment-policy.txt",
+          "passage": "Return your laptop and keycard to IT on your last working day."
+        }
+      ]
+    },
+    {
+      "id": "reviewer-missing",
+      "question": "What is the daily hotel allowance?",
+      "expectedPassageId": null,
+      "semanticCandidates": [
+        "time-off",
+        "travel-booking",
+        "travel-claims",
+        "reimbursements",
+        "equipment",
+        "on-call"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "travel-booking",
+          "section": "§ 3",
+          "file": "travel-policy.txt",
+          "passage": "Book flights in economy class through the company's travel desk before the trip."
+        },
+        {
+          "rank": 2,
+          "id": "time-off",
+          "section": "§ 4",
+          "file": "leave-policy.txt",
+          "passage": "Request planned annual leave at least 10 calendar days before the first day off."
+        },
+        {
+          "rank": 3,
+          "id": "on-call",
+          "section": "§ 1",
+          "file": "engineering-handbook.txt",
+          "passage": "The on-call engineer acknowledges a critical incident within 15 minutes."
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "question": "Can I book flights through the travel desk?",
+      "expectedPassageId": "travel-booking",
+      "semanticCandidates": [
+        "travel-booking",
+        "travel-claims",
+        "reimbursements",
+        "equipment",
+        "time-off",
+        "on-call"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "travel-booking",
+          "section": "§ 3",
+          "file": "travel-policy.txt",
+          "passage": "Book flights in economy class through the company's travel desk before the trip."
+        },
+        {
+          "rank": 2,
+          "id": "travel-claims",
+          "section": "§ 2",
+          "file": "travel-policy.txt",
+          "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+        },
+        {
+          "rank": 3,
+          "id": "on-call",
+          "section": "§ 1",
+          "file": "engineering-handbook.txt",
+          "passage": "The on-call engineer acknowledges a critical incident within 15 minutes."
+        }
+      ]
+    },
+    {
+      "id": "offboarding",
+      "question": "When must I return my laptop and keycard?",
+      "expectedPassageId": "equipment",
+      "semanticCandidates": [
+        "equipment",
+        "travel-claims",
+        "time-off",
+        "reimbursements",
+        "travel-booking",
+        "on-call"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "equipment",
+          "section": "§ 1",
+          "file": "equipment-policy.txt",
+          "passage": "Return your laptop and keycard to IT on your last working day."
+        },
+        {
+          "rank": 2,
+          "id": "travel-claims",
+          "section": "§ 2",
+          "file": "travel-policy.txt",
+          "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+        },
+        {
+          "rank": 3,
+          "id": "time-off",
+          "section": "§ 4",
+          "file": "leave-policy.txt",
+          "passage": "Request planned annual leave at least 10 calendar days before the first day off."
+        }
+      ]
+    },
+    {
+      "id": "incidents",
+      "question": "How soon does the on-call engineer acknowledge a critical incident?",
+      "expectedPassageId": "on-call",
+      "semanticCandidates": [
+        "on-call",
+        "reimbursements",
+        "time-off",
+        "travel-claims",
+        "travel-booking",
+        "equipment"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "on-call",
+          "section": "§ 1",
+          "file": "engineering-handbook.txt",
+          "passage": "The on-call engineer acknowledges a critical incident within 15 minutes."
+        },
+        {
+          "rank": 2,
+          "id": "reimbursements",
+          "section": "§ 5",
+          "file": "equipment-policy.txt",
+          "passage": "Reimbursement for personal equipment requires a manager's written approval."
+        },
+        {
+          "rank": 3,
+          "id": "equipment",
+          "section": "§ 1",
+          "file": "equipment-policy.txt",
+          "passage": "Return your laptop and keycard to IT on your last working day."
+        }
+      ]
+    },
+    {
+      "id": "annual-leave",
+      "question": "How far in advance should I request planned annual leave?",
+      "expectedPassageId": "time-off",
+      "semanticCandidates": [
+        "time-off",
+        "travel-claims",
+        "reimbursements",
+        "travel-booking",
+        "equipment",
+        "on-call"
+      ],
+      "ranked": [
+        {
+          "rank": 1,
+          "id": "time-off",
+          "section": "§ 4",
+          "file": "leave-policy.txt",
+          "passage": "Request planned annual leave at least 10 calendar days before the first day off."
+        },
+        {
+          "rank": 2,
+          "id": "travel-booking",
+          "section": "§ 3",
+          "file": "travel-policy.txt",
+          "passage": "Book flights in economy class through the company's travel desk before the trip."
+        },
+        {
+          "rank": 3,
+          "id": "travel-claims",
+          "section": "§ 2",
+          "file": "travel-policy.txt",
+          "passage": "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."
+        }
+      ]
+    }
+  ]
+}

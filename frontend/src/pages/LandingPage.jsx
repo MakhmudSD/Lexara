@@ -3,7 +3,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { LexaraLogo } from '../assets/LexaraLogo';
 import { useTranslation } from '../i18n/useTranslation';
-import ThreeBackground from '../components/ThreeBackground';
 import ReviewerDemo, { LEXARA_REPO, ReviewerDemoPreview } from '../components/ReviewerDemo';
 import '../styles/LandingPage.css';
 
@@ -78,89 +77,6 @@ function TiltCard({ children, maxDeg = 8, className = '', style = {} }) {
       onMouseLeave={onMouseLeave}
     >
       {children}
-    </div>
-  );
-}
-
-function FloatingDocs({ heroRef }) {
-  const wrapRef = useRef(null);
-  const prefersReducedMotion = useRef(
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap || prefersReducedMotion.current) return;
-    const cards = Array.from(wrap.querySelectorAll('.floating-doc-card'));
-    if (!cards.length) return;
-
-    const tl = gsap.timeline({ delay: 0.3 });
-    cards.forEach((card, i) => {
-      tl.fromTo(card, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, i * 0.12);
-    });
-
-    const bobs = cards.map((card, i) =>
-      gsap.to(card, {
-        y: i % 2 === 0 ? -8 : -12,
-        duration: 2.8 + i * 0.4,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-        delay: i * 0.5,
-      })
-    );
-
-    const onMouseMove = (e) => {
-      const hero = heroRef?.current;
-      if (!hero) return;
-      const rect = hero.getBoundingClientRect();
-      const xRatio = (e.clientX - rect.left) / rect.width - 0.5;
-      const yRatio = (e.clientY - rect.top) / rect.height - 0.5;
-      cards.forEach((card, i) => {
-        const depth = (i + 1) * 6;
-        gsap.to(card, { x: xRatio * depth, y: yRatio * depth * 0.4, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
-      });
-    };
-
-    const hero = heroRef?.current;
-    if (hero) hero.addEventListener('mousemove', onMouseMove);
-    return () => {
-      tl.kill();
-      bobs.forEach((b) => b.kill());
-      if (hero) hero.removeEventListener('mousemove', onMouseMove);
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return (
-    <div ref={wrapRef} className="floating-docs-wrap" aria-hidden="true">
-      <div className="floating-doc-card" style={{ transform: 'rotateY(-14deg) scale(0.88)', zIndex: 1, opacity: 0 }}>
-        <div className="floating-doc-topbar"><span className="floating-doc-dot" /><span className="floating-doc-dot" /><span className="floating-doc-dot" /></div>
-        <div className="floating-doc-lines">
-          <div className="floating-doc-line" style={{ opacity: 0.25 }}>████████████ ██████</div>
-          <div className="floating-doc-line" style={{ opacity: 0.40 }}>██████████████ ███</div>
-          <div className="floating-doc-line" style={{ opacity: 0.55 }}>████████ ██████████</div>
-        </div>
-        <div className="floating-doc-badge">PDF</div>
-      </div>
-      <div className="floating-doc-card" style={{ transform: 'rotateY(2deg) scale(0.94)', zIndex: 2, opacity: 0 }}>
-        <div className="floating-doc-topbar"><span className="floating-doc-dot" /><span className="floating-doc-dot" /><span className="floating-doc-dot" /></div>
-        <div className="floating-doc-lines">
-          <div className="floating-doc-line" style={{ opacity: 0.25 }}>██████████████████</div>
-          <div className="floating-doc-line" style={{ opacity: 0.40 }}>████████ █████████</div>
-          <div className="floating-doc-line" style={{ opacity: 0.55 }}>██████████████ ███</div>
-        </div>
-        <div className="floating-doc-badge">DOCX</div>
-      </div>
-      <div className="floating-doc-card" style={{ transform: 'rotateY(16deg) scale(0.84)', zIndex: 1, opacity: 0 }}>
-        <div className="floating-doc-topbar"><span className="floating-doc-dot" /><span className="floating-doc-dot" /><span className="floating-doc-dot" /></div>
-        <div className="floating-doc-lines">
-          <div className="floating-doc-line" style={{ opacity: 0.25 }}>███████ ██████████</div>
-          <div className="floating-doc-line" style={{ opacity: 0.40 }}>████████████ █████</div>
-          <div className="floating-doc-line" style={{ opacity: 0.55 }}>██████████ ███████</div>
-        </div>
-        <div className="floating-doc-badge">TXT</div>
-      </div>
     </div>
   );
 }
@@ -282,9 +198,7 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
   const { t, lang, setLang, languageOptions } = useTranslation();
   const [scrolled, setScrolled] = useState(false);
   const [pricingModal, setPricingModal] = useState(null);
-  const headlineRef = useRef(null);
   const featuresRef = useRef(null);
-  const heroSectionRef = useRef(null);
   const statsRef = useRef(null);
   const pricingRef = useRef(null);
   const faqRef = useRef(null);
@@ -372,32 +286,6 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
     );
     nodes.forEach((n) => observer.observe(n));
     return () => observer.disconnect();
-  }, []);
-
-  // ── GSAP: hero headline word-split stagger ─────────────────────────────────
-  useEffect(() => {
-    const el = headlineRef.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const original = el.innerHTML;
-    const words = el.textContent.trim().split(/\s+/);
-    el.innerHTML = words
-      .map((w) => `<span class="gsap-word" style="display:inline-block;overflow:hidden;vertical-align:bottom"><span class="gsap-word-inner" style="display:inline-block">${w}</span></span>`)
-      .join(' ');
-    const inners = el.querySelectorAll('.gsap-word-inner');
-    const ctx = gsap.context(() => {
-      gsap.from(inners, {
-        y: 60,
-        opacity: 0,
-        duration: 0.7,
-        ease: 'power3.out',
-        stagger: 0.08,
-        delay: 0.1,
-      });
-    });
-    return () => {
-      ctx.revert();
-      if (el) el.innerHTML = original;
-    };
   }, []);
 
   // ── GSAP: feature cards ScrollTrigger stagger ──────────────────────────────
@@ -503,9 +391,6 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
 
   return (
     <div className="landing">
-      {/* ── Three.js ambient paper layer (full-page, fixed, pointer-events: none) ── */}
-      <ThreeBackground />
-
       {/* ── Reading-progress bookmark (right edge, fills as user scrolls) ── */}
       <div className="landing-progress" aria-hidden="true" />
 
@@ -563,21 +448,31 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
       </nav>
 
       {/* ── Hero ── */}
-      <section className="landing-hero-section" ref={heroSectionRef}>
+      <section className="landing-hero-section">
         <div className="hero-orb hero-orb-1" aria-hidden="true" />
         <div className="hero-orb hero-orb-2" aria-hidden="true" />
         <div className="hero-orb hero-orb-3" aria-hidden="true" />
         <div className="landing-hero-section-inner">
-          <div className="landing-hero-left reveal">
-            <div className="landing-hero-badge">Early access · 100 free queries · 3 modes</div>
-            <h1 ref={headlineRef} className="landing-hero-headline">{t('landing_headline')}</h1>
-            <p className="landing-hero-sub">{t('landing_subhead') || 'Upload documents. Ask questions. Run compliance research. Search Korean law. Get cited answers in seconds.'}</p>
+          <div className="landing-hero-left">
+            <div className="landing-hero-badge">{t('reviewer_flow_label')}</div>
+            <h1 className="landing-hero-headline">{t('landing_headline')}</h1>
+            <p className="landing-hero-sub">{t('reviewer_flow_summary')}</p>
             <div className="landing-hero-actions">
-              <button onClick={onSignUp} className="landing-btn-cta-primary landing-btn-cta-glow">{t('landing_cta_primary')}</button>
-              <button onClick={onSignIn} className="landing-btn-cta-ghost">{t('landing_cta_secondary')}</button>
+              <a href="#reviewer-demo" className="landing-btn-cta-primary">{t('reviewer_demo_try')}</a>
+              <button onClick={onSignUp} className="landing-btn-cta-ghost">{t('landing_cta_primary')}</button>
             </div>
+            <ol className="reviewer-flow" aria-label={t('reviewer_flow_label')}>
+              {['upload', 'retrieve', 'verify'].map((step, index) => (
+                <li key={step}>
+                  <span className="reviewer-flow-step" aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <strong>{t(`reviewer_flow_${step}`)}</strong>
+                    <span>{t(`reviewer_flow_${step}_detail`)}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
             <div className="reviewer-demo-links">
-              <a href="#reviewer-demo">{t('reviewer_demo_try')}</a>
               <a href={LEXARA_REPO}>{t('reviewer_demo_code')}</a>
             </div>
             <div className="landing-hero-trust">
@@ -604,14 +499,9 @@ export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) 
           </div>
 
           <div className="landing-hero-right">
-            <TiltCard
-              className="landing-hero-demo-card reveal"
-              maxDeg={8}
-              style={{ '--reveal-delay': '120ms' }}
-            >
+            <div className="landing-hero-demo-card">
               <ReviewerDemoPreview />
-            </TiltCard>
-            <FloatingDocs heroRef={heroSectionRef} />
+            </div>
           </div>
         </div>
       </section>
