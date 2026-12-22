@@ -9,6 +9,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+from unittest.mock import patch
 from uuid import UUID
 
 from sqlalchemy import create_engine, text
@@ -17,37 +18,12 @@ from sqlalchemy.orm import Session
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.services.pgvector_store import search_bm25_pgvector, search_pgvector
+from scripts.reviewer_corpus import CASES, CORPUS
 
 OUTPUT = Path(__file__).resolve().parents[2] / "frontend/src/data/reviewer-retrieval.json"
 WORKSPACE = UUID(int=100)
 TOP_K = 3
 PORT = 55439
-
-# Expected passage IDs are assigned before retrieval runs. Documents are
-# synthetic and embedded by a local model, never by a hosted provider.
-CORPUS = (
-    ("travel-claims", "travel-policy.txt", "§ 2",
-     "Submit a travel-expense claim within 30 calendar days of returning. Attach a receipt for any individual expense over $25."),
-    ("travel-booking", "travel-policy.txt", "§ 3",
-     "Book flights in economy class through the company's travel desk before the trip."),
-    ("equipment", "equipment-policy.txt", "§ 1",
-     "Return your laptop and keycard to IT on your last working day."),
-    ("on-call", "engineering-handbook.txt", "§ 1",
-     "The on-call engineer acknowledges a critical incident within 15 minutes."),
-    ("time-off", "leave-policy.txt", "§ 4",
-     "Request planned annual leave at least 10 calendar days before the first day off."),
-    ("reimbursements", "equipment-policy.txt", "§ 5",
-     "Reimbursement for personal equipment requires a manager's written approval."),
-)
-CASES = (
-    ("reviewer-answer", "When are travel-expense claims due, and when do I need a receipt?", "travel-claims"),
-    ("reviewer-missing", "What is the daily hotel allowance?", None),
-    ("transport", "Can I book flights through the travel desk?", "travel-booking"),
-    ("offboarding", "When must I return my laptop and keycard?", "equipment"),
-    ("incidents", "How soon does the on-call engineer acknowledge a critical incident?", "on-call"),
-    ("annual-leave", "How far in advance should I request planned annual leave?", "time-off"),
-)
-
 
 def local_embeddings(path: Path) -> tuple[list[list[float]], list[list[float]]]:
     # Force offline mode before importing the model stack.
@@ -56,7 +32,7 @@ def local_embeddings(path: Path) -> tuple[list[list[float]], list[list[float]]]:
     from sentence_transformers import SentenceTransformer
 
     model = SentenceTransformer(str(path.resolve(strict=True)), device="cpu", local_files_only=True)
-    vectors = model.encode([row[3] for row in CORPUS] + [row[1] for row in CASES],
+    vectors = model.encode([passage.text for passage in CORPUS] + [case.question for case in CASES],
                            normalize_embeddings=True, show_progress_bar=False).round(6).tolist()
     return vectors[:len(CORPUS)], vectors[len(CORPUS):]
 
@@ -77,32 +53,49 @@ def capture(db: Session, document_vectors: list, query_vectors: list, checkpoint
           chunk_index int NOT NULL, metadata jsonb NOT NULL, pgvector_embedding vector(384) NOT NULL
         )
     """))
-    lookup = {}
-    for index, ((slug, filename, section, passage), vector) in enumerate(zip(CORPUS, document_vectors, strict=True), 1):
+    lookup, document_ids, chunk_counts = {}, {}, {}
+    for index, (passage, vector) in enumerate(zip(CORPUS, document_vectors, strict=True), 1):
         chunk_id = UUID(int=index + 1000)
-        document_id = UUID(int=index + 2000)
-        db.execute(text("""
-            INSERT INTO documents VALUES (:id, :workspace, :filename, true, true)
-        """), {"id": str(document_id), "workspace": str(WORKSPACE), "filename": filename})
+        if passage.file not in document_ids:
+            document_ids[passage.file] = UUID(int=index + 2000)
+            chunk_counts[passage.file] = 0
+            db.execute(text("""
+                INSERT INTO documents VALUES (:id, :workspace, :filename, true, true)
+            """), {"id": str(document_ids[passage.file]), "workspace": str(WORKSPACE), "filename": passage.file})
+        chunk_index = chunk_counts[passage.file]
+        chunk_counts[passage.file] += 1
+        metadata = {}
+        if passage.document_date is not None:
+            date_evidence = passage.document_header or passage.text
+            if passage.document_date not in date_evidence:
+                raise ValueError(f"Unstated document date in fixture {passage.id}")
+            metadata["documentDate"] = passage.document_date
+            metadata["documentDateSource"] = "header" if passage.document_header else "passage"
+        if passage.document_header:
+            metadata["documentHeader"] = passage.document_header
         db.execute(text("""
             INSERT INTO document_chunks VALUES
-            (:id, :document, :passage, 0, '{}'::jsonb, CAST(:embedding AS vector))
-        """), {"id": str(chunk_id), "document": str(document_id), "passage": passage,
-               "embedding": json.dumps(vector)})
-        lookup[chunk_id] = {"id": slug, "section": section}
-    records, gold_ranks = [], []
-    for (case_id, question, expected), vector in zip(CASES, query_vectors, strict=True):
-        rows = search_bm25_pgvector(db, WORKSPACE, question, vector, TOP_K)
+            (:id, :document, :passage, :index, CAST(:metadata AS jsonb), CAST(:embedding AS vector))
+        """), {"id": str(chunk_id), "document": str(document_ids[passage.file]), "passage": passage.text,
+               "index": chunk_index, "metadata": json.dumps(metadata), "embedding": json.dumps(vector)})
+        lookup[chunk_id] = {"id": passage.id, "section": passage.section}
+
+    records = []
+    for case, vector in zip(CASES, query_vectors, strict=True):
+        rows = search_bm25_pgvector(db, WORKSPACE, case.question, vector, TOP_K)
         ranked = [
-            {"rank": rank, **lookup[row["chunk_id"]], "file": row["filename"], "passage": row["text"]}
+            {"rank": rank, **lookup[row["chunk_id"]], **row["metadata"], "file": row["filename"], "passage": row["text"]}
             for rank, row in enumerate(rows, 1)
         ]
-        matching_rank = next((hit["rank"] for hit in ranked if hit["id"] == expected), None)
-        if expected is not None:
-            gold_ranks.append(matching_rank)
         semantic = search_pgvector(db, WORKSPACE, vector, TOP_K)
-        records.append({"id": case_id, "question": question, "expectedPassageId": expected,
+        # Execute the exact production BM25 path, removing only its vector
+        # input in this local measurement. No production setting changes.
+        with patch("app.services.pgvector_store.search_pgvector", return_value=[]):
+            lexical = search_bm25_pgvector(db, WORKSPACE, case.question, vector, TOP_K)
+        records.append({"id": case.id, "question": case.question, "kind": case.kind,
+                        "evidenceStatus": case.evidence_status, "requiredPassageIds": list(case.required),
                         "semanticCandidates": [lookup[row["chunk_id"]]["id"] for row in semantic],
+                        "bm25TopK": [lookup[row["chunk_id"]]["id"] for row in lexical],
                         "ranked": ranked})
     return {
         "method": "Lexara BM25Plus + pgvector cosine + reciprocal rank fusion",
@@ -114,13 +107,47 @@ def capture(db: Session, document_vectors: list, query_vectors: list, checkpoint
         "embeddingCheckpoint": checkpoint,
         "localEmbeddings": True,
         "generationUsed": False,
+        "evidenceLabels": "human-labeled synthetic fixtures; not classifier output",
         "metrics": {
-            "answerableCases": len(gold_ranks),
-            "hitAt1": gold_ranks.count(1),
-            "hitAtK": sum(rank is not None for rank in gold_ranks),
-            "mrrAtK": round(sum(1 / rank for rank in gold_ranks if rank) / len(gold_ranks), 4),
+            "fused": summarize_ranking(records, "fused"),
+            "bm25": summarize_ranking(records, "bm25"),
+            "vector": summarize_ranking(records, "vector"),
         },
         "cases": records,
+    }
+
+
+def summarize_ranking(records: list[dict], method: str) -> dict:
+    def order(case: dict) -> list[str]:
+        if method == "bm25":
+            return case["bm25TopK"]
+        if method == "vector":
+            return case["semanticCandidates"][:TOP_K]
+        if method == "fused":
+            return [item["id"] for item in case["ranked"]]
+        raise ValueError(f"Unknown ranking method: {method}")
+
+    def rates(cases: list[dict]) -> dict:
+        all_required = [(set(case["requiredPassageIds"]), order(case)) for case in cases]
+        matches = [
+            [rank for rank, slug in enumerate(ranked, 1) if slug in required]
+            for required, ranked in all_required
+        ]
+        return {
+            "cases": len(cases),
+            "hitAt1": sum(1 in ranks for ranks in matches),
+            "hitAtK": sum(bool(ranks) for ranks in matches),
+            "fullCoverageAtK": sum(len(ranks) == len(required) for ranks, (required, _) in zip(matches, all_required)),
+            "mrrAtK": round(sum(1 / min(ranks) for ranks in matches if ranks) / len(cases), 4) if cases else None,
+        }
+
+    eligible = [case for case in records if case["requiredPassageIds"]]
+    kinds = sorted({case["kind"] for case in eligible})
+    return {
+        "withEvidence": rates(eligible),
+        "byKind": {kind: rates([case for case in eligible if case["kind"] == kind]) for kind in kinds},
+        "noEvidenceCases": len(records) - len(eligible),
+        "noEvidenceCasesWithCandidates": sum(bool(order(case)) for case in records if not case["requiredPassageIds"]),
     }
 
 

@@ -35,6 +35,27 @@ it('shows neutral search advice when an otherwise successful request returns no 
   expect(result.current.history.at(-1)).toEqual({ role: 'assistant', content: '' });
 });
 
+it('does not label unconfigured search as a successful search with no evidence', async () => {
+  streamChat.mockImplementation(async (_workspace, _question, _history, _delta, onSources, onDone) => {
+    onSources([]);
+    onDone({ mode: 'retrieval', reason: 'search_not_configured' });
+  });
+  localStorage.setItem('authUser', JSON.stringify({ id: 'fixture-user' }));
+  localStorage.setItem('lexara_sessions_fixture-user_fixture-workspace', JSON.stringify([
+    { id: 'fixture-session', messages: [] },
+  ]));
+  const { result } = renderHook(() => {
+    const { t } = useTranslation();
+    return useChatSession({ workspaceId: 'fixture-workspace', t });
+  });
+  await waitFor(() => expect(result.current.activeSessionId).toBe('fixture-session'));
+  await act(async () => result.current.sendMessage('What is the deadline?'));
+  expect(result.current.error).toBe('Document search is not available. Your question was not answered.');
+  expect(result.current.messages.filter(message => message.role === 'assistant')).toHaveLength(0);
+  expect(result.current.history).toEqual([]);
+  expect(result.current.isLoading).toBe(false);
+});
+
 it('retries a transient failure only on request and without duplicating the question or prior history', async () => {
   streamChat.mockImplementationOnce(async (_workspace, _question, _history, _delta, _sources, _done, onError) => {
     onError({ status: 503, code: 'unavailable', message: 'Service unavailable' });

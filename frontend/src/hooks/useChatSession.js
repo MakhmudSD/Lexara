@@ -237,6 +237,12 @@ export function useChatSession({ workspaceId, jurisdiction = null, t, onQuotaErr
         if (settled) return;
         settled = true;
         finalMode = done?.mode || 'retrieval';
+        if (done?.reason === 'search_not_configured' && !finalContent && finalSources.length === 0) {
+          setError(t('search_unavailable'));
+          setMessages(prev => prev.filter(message => message.id !== assistantId));
+          setIsLoading(false);
+          return;
+        }
         const noResultsFallback = finalMode === 'retrieval' && !finalContent && finalSources.length === 0;
         if (noResultsFallback) {
           finalContent = t('no_results');
