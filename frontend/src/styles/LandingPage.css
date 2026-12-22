@@ -418,7 +418,7 @@
   font-size: 14px;
 }
 
-/* ── Hero Demo Card — glass on dark, solid on light, 3D tilt ── */
+/* ── Static hero preview card ── */
 .landing-hero-demo-card {
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(12px) saturate(180%);
@@ -433,16 +433,9 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transform: perspective(1200px) rotateY(-8deg) rotateX(2deg);
-  transition: transform 350ms ease-out, box-shadow 350ms ease-out;
-}
-
-.landing-hero-demo-card:hover {
-  transform: perspective(1200px) rotateY(-4deg) rotateX(1deg) translateY(-4px);
-  box-shadow:
-    0 8px 16px rgba(0,0,0,0.16),
-    0 24px 64px rgba(0,0,0,0.40),
-    0 64px 128px rgba(0,0,0,0.25);
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* Light mode: solid white card instead of glass */
@@ -1496,92 +1489,6 @@
   color: rgba(0, 0, 0, 0.50);
 }
 
-/* ── FloatingDocs 3D component ── */
-.floating-docs-wrap {
-  position: absolute;
-  bottom: -20px;
-  left: -60px;
-  width: 260px;
-  height: 200px;
-  perspective: 900px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.floating-doc-card {
-  position: absolute;
-  width: 180px;
-  background: #f7f5f0;
-  border: 1px solid rgba(0,0,0,0.08);
-  border-radius: 10px;
-  padding: 12px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.10);
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-}
-
-.floating-doc-card:nth-child(1) { bottom: 0; left: 0; }
-.floating-doc-card:nth-child(2) { bottom: 30px; left: 40px; }
-.floating-doc-card:nth-child(3) { bottom: 10px; left: 80px; }
-
-[data-theme="dark"] .floating-doc-card {
-  background: #1e1e24;
-  border-color: rgba(255,255,255,0.08);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.50), 0 2px 8px rgba(0,0,0,0.30);
-}
-
-.floating-doc-topbar {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 8px;
-}
-
-.floating-doc-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(0,0,0,0.15);
-}
-
-[data-theme="dark"] .floating-doc-dot {
-  background: rgba(255,255,255,0.15);
-}
-
-.floating-doc-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.floating-doc-line {
-  font-size: 8px;
-  color: rgba(0,0,0,0.5);
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-[data-theme="dark"] .floating-doc-line {
-  color: rgba(255,255,255,0.5);
-}
-
-.floating-doc-badge {
-  display: inline-block;
-  margin-top: 8px;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(99,102,241,0.12);
-  color: var(--color-accent);
-}
-
-/* Ensure hero right column is position:relative so floating-docs can be absolute */
-.landing-hero-section-inner > .landing-hero-demo-card {
-  position: relative;
-}
-
 /* ── Hero right column wrapper ── */
 .landing-hero-right {
   position: relative;
@@ -1696,3 +1603,43 @@
   outline-offset: 2px;
 }
 .landing-footer-links { flex-wrap: wrap; justify-content: center; }
+
+/* This ordered flow stays in reading order and never overlaps its preview. */
+.reviewer-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.reviewer-flow li {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.7rem;
+  overflow-wrap: anywhere;
+}
+.reviewer-flow li div { display: grid; gap: 0.25rem; }
+.reviewer-flow li div span { font-size: 0.8rem; color: var(--color-text-secondary); }
+.reviewer-flow-step { color: var(--color-accent); font-weight: 700; flex: 0 0 auto; }
+.landing-hero-actions a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.landing-hero-actions a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.landing-hero-section-inner > * { min-width: 0; }
+
+@media (max-width: 550px) {
+  .reviewer-flow { grid-template-columns: 1fr; }
+}
+
+.reviewer-demo-result[data-scenario="missing"] { border-inline-start: 3px solid var(--color-text-secondary); }
+.reviewer-demo-result[data-scenario="interrupted"] { border-inline-start: 3px solid var(--color-accent); }
+.reviewer-demo-result-label { display: block; margin-bottom: 0.2rem; }
+.reviewer-demo-ranking summary { cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+.reviewer-demo-ranking li { margin-block: 0.4rem; }
+.reviewer-demo-ranking-note { color: var(--color-text-secondary); font-size: 0.82rem; }
+.reviewer-demo-ranking { overflow-wrap: anywhere; margin-top: 0.5rem; }

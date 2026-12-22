@@ -390,7 +390,11 @@ async def chat_stream(
         except AppError as exc:
             yield _sse_payload("error", {"code": exc.code, "message": exc.message})
         except Exception as exc:
-            yield _sse_payload("error", {"code": "internal_error", "message": str(exc)})
+            logger.error("chat_stream_failed request_id=%s error_type=%s", request_id, type(exc).__name__)
+            yield _sse_payload(
+                "error",
+                {"code": "internal_error", "message": "The answer could not be completed. Please try again."},
+            )
 
     return StreamingResponse(
         event_stream(),
