@@ -8,6 +8,8 @@ vi.mock('../api/client.js', () => {
   return { default: mock };
 });
 
+vi.mock('../api/demoCampaign.js', () => ({ demoCampaign: null }));
+
 import client from '../api/client.js';
 import { login, register, getMe, forgotPassword, resetPassword } from '../api/auth.js';
 
@@ -17,7 +19,7 @@ describe('login', () => {
   it('posts credentials and returns data', async () => {
     client.post.mockResolvedValue({ data: { access_token: 'tok', role: 'member' } });
     const result = await login('u@example.com', 'pass123');
-    expect(client.post).toHaveBeenCalledWith('/auth/login', { email: 'u@example.com', password: 'pass123' });
+    expect(client.post).toHaveBeenCalledWith('/auth/login', { email: 'u@example.com', password: 'pass123' }, {});
     expect(result.access_token).toBe('tok');
   });
 
@@ -37,7 +39,7 @@ describe('register', () => {
       email: 'u@example.com',
       password: 'pass123',
       full_name: 'Test User',
-    });
+    }, {});
     expect(result.email).toBe('u@example.com');
   });
 });
