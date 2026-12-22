@@ -94,7 +94,11 @@ jobs:
       - name: Build test-only derivative and run offline suite
         run: |
           docker build --platform linux/amd64 --target ci-test -t lexara:ci-test .
+          # These immutable synthetic fixtures live next to backend/ in the
+          # repository; mount only them, not the checkout or a real database.
           docker run --rm --network none \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/evals/effective_dates/v1,dst=/evals/effective_dates/v1,readonly" \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/frontend/src/data/reviewer-retrieval.json,dst=/frontend/src/data/reviewer-retrieval.json,readonly" \
             -e OPENAI_API_KEY= -e DATABASE_URL=sqlite:////tmp/lexara-tests.db \
             -e JWT_SECRET_KEY=synthetic-ci-tests-only-32-chars \
             -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 \
