@@ -1,0 +1,49 @@
+# FastAPI & Web
+fastapi==0.115.0
+uvicorn
+python-multipart
+
+# Database & ORM
+psycopg2-binary>=2.9.0
+sqlalchemy==2.0.36
+alembic==1.13.3
+
+# OpenAI
+openai==1.57.0
+
+# Document processing
+pypdf
+llama-index-core>=0.10.0,<0.13.0
+llama-index-readers-file>=0.1.0,<0.5.0
+python-docx
+fpdf2>=2.7.0
+
+# Vector search & local embeddings
+numpy
+rank-bm25==0.2.2
+
+# Environment & config
+python-dotenv
+pydantic==2.10.3
+
+# Authentication
+python-jose==3.3.0
+passlib==1.7.4
+bcrypt==4.0.1
+email-validator==2.3.0
+
+# Optional integrations
+redis>=5.0.0
+celery>=5.3.0
+boto3>=1.28.0
+python-json-logger>=2.0.0
+
+resend>=2.0.0
+tenacity==9.0.0
+httpx
+beautifulsoup4
+lxml
+requests
+slowapi==0.1.9
+sentry-sdk[fastapi]==2.19.2
+pydantic-settings==2.3.4

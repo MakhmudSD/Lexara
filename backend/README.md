@@ -34,3 +34,9 @@ Copy [`.env.example`](.env.example) to `.env` and configure the services you use
 | `GET /legal/workspaces` | List available legal corpus workspaces. |
 | `POST /research/stream` | Stream a web-assisted research report. |
 | `GET /health` | Check API/database availability and report the Render Git revision when known. |
+
+## Pinned runtime and offline evaluation profiles
+
+On Linux x86_64 with CPython 3.11.15, install `requirements-runtime-linux-x86_64.txt` for the core API and tests. The CI backend job uses this profile; it doesn't install PyTorch or download model weights. For local offline embeddings or opt-in cross-encoder reranking, use `requirements-eval-linux-x86_64.txt` instead. It adds the pinned official CPU-only PyTorch wheel. The benchmark requires an existing local MiniLM snapshot; pass its directory explicitly and use `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1`. On other platforms retain the existing install guidance; the Linux CPU wheel is not portable.
+
+Docker/Render and Railway keep their existing dependency install in this change. Before migrating production, separately verify the runtime setting for reranking and test the intended image. Lean installs do not supply the optional reranker.
