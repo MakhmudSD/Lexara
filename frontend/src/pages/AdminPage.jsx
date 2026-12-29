@@ -1,8 +1,9 @@
+import VisitorActivity from '../components/VisitorActivity';
 import DemoEngagement from '../components/DemoEngagement';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import { getDocuments, getHealth, getLogs, getRequests, getRetrievals } from '../api/admin';
+import { getDocuments, getHealth, getLogs, getRequests, getRetrievals, getVisitorActivity } from '../api/admin';
 import { deleteUser, getConversations, getTokenSummary, getTokenUsage, getUsers, updateUserRole, updateUserStatus } from '../api/usage';
 import { useTranslation } from '../i18n/useTranslation';
 import '../styles/AdminPage.css';
@@ -693,6 +694,7 @@ export default function AdminPage({ onGoChat }) {
     try {
       const fetchers = {
         health: getHealth,
+        visitors: getVisitorActivity,
         usage: async () => ({
           summary: await getTokenSummary(),
           usage: await getTokenUsage(),
@@ -938,6 +940,7 @@ export default function AdminPage({ onGoChat }) {
 
   const tabLabels = {
     users: t('admin_users') || 'Foydalanuvchilar',
+    visitors: t('admin_visitors') || 'Visitor activity',
     health: t('admin_health') || 'Holat',
     usage: t('admin_usage') || 'Foydalanish',
     conversations: t('admin_conversations') || 'Suhbatlar',
@@ -1009,6 +1012,7 @@ export default function AdminPage({ onGoChat }) {
           </div>
         ) : (
           <>
+            {activeTab === 'visitors' && <VisitorActivity data={data.visitors} onReload={handleReload} />}
             {activeTab === 'health' && <HealthPanel data={data.health} />}
             {activeTab === 'usage' && <UsagePanel summary={data.usage?.summary} usage={data.usage?.usage} t={t} />}
             {activeTab === 'conversations' && (

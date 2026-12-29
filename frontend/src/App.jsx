@@ -194,6 +194,7 @@ function App() {
   if (page === 'landing') {
     return (
       <LandingPage
+        anonymousLanding={!authUser}
         onSignIn={() => navigate('login')}
         onSignUp={() => navigate('register')}
         onPrivacy={() => navigate('privacy')}

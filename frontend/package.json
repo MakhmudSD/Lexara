@@ -8,7 +8,7 @@
     "build": "node scripts/build.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "node --test tests/visitor-relay.node.mjs && vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
