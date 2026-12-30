@@ -179,5 +179,9 @@ def admin_visitors(response: Response, db: Session = Depends(get_db)) -> dict:
         FROM visitor_activity WHERE visited_at >= :cutoff ORDER BY visited_at DESC, id DESC LIMIT 100"""),
         {"cutoff": cutoff}).mappings().all()
     db.commit()
+    # A local receiver setting cannot prove the edge relay is enabled, its secret
+    # matches, or the latest request arrived. Only accepted rows are evidence of
+    # prior delivery. No additional diagnostic writes or unauthenticated counters.
     return {"collection_configured": bool(_secret()), "retention_days": RETENTION_DAYS,
+            "latest_recorded_at": rows[0]["visited_at"] if rows else None,
             "total_events": total, "rows": [dict(row) for row in rows]}

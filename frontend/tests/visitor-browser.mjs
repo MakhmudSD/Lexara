@@ -29,7 +29,7 @@ async function setup(options={}) {
       let data=[];
       if (url.pathname === '/admin/visitor-activity') {
         fetchedAdmin++;
-        data={collection_configured:true,retention_days:7,total_events:2,rows:[
+        data={collection_configured:true,retention_days:7,total_events:2,latest_recorded_at:'2026-12-29T08:01:00Z',rows:[
           {visited_at:'2026-12-29T08:00:00Z',path:'/',source:'github.com',country:'KR',network:'2001:4860:1234::/48'},
           {visited_at:'2026-12-29T08:01:00Z',path:'/',source:'direct-or-unknown',country:null,network:null}
         ]};
@@ -77,7 +77,21 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
     await context.close();
   }
+  // Authenticated root followed by sign-out in the same document must not
+  // be reclassified as an anonymous homepage open. Simulate the actual app
+  // auth:change event, with all API traffic still intercepted.
+  context=await setup({admin:true});page=await context.newPage();
+  await page.goto(origin+'/');
+  await page.getByRole('button',{name:'Visitor Activity',exact:true}).waitFor();
+  await page.evaluate(() => {
+    localStorage.removeItem('authUser');
+    localStorage.removeItem('access_token');
+    window.dispatchEvent(new Event('auth:change'));
+  });
+  await page.getByText(/Your documents/).first().waitFor();
+  await page.waitForTimeout(300);
   assert.equal(collected.length,1);
+  await context.close();
   assert.equal(fetchedAdmin,2);
-  console.log('PASS: one synthetic anonymous landing event; GPC and private URLs excluded; admin desktop/mobile display verified, no external calls.');
+  console.log('PASS: one synthetic anonymous landing event; GPC, private URLs and same-document logout excluded; admin desktop/mobile display verified, no external calls.');
 } finally { await browser.close(); }

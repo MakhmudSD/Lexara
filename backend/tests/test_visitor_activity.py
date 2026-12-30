@@ -110,8 +110,14 @@ def test_admin_only_and_bounded_listing(auth_client, client, db, mock_user):
     assert response.headers["cache-control"] == "no-store"
     out = response.json()
     assert out["total_events"] == 102 and len(out["rows"]) == 100
-    assert set(out["rows"][0]) == {"visited_at", "path", "source", "country", "network"}
+    assert out["collection_configured"] is True
+    assert out["latest_recorded_at"] == out["rows"][0]["visited_at"]
     assert db.execute(text("SELECT count(*) FROM visitor_activity")).scalar_one() == 102
+    db.execute(text("DELETE FROM visitor_activity"))
+    empty = client.get("/admin/visitor-activity").json()
+    assert empty["collection_configured"] is True and empty["latest_recorded_at"] is None
+    assert empty["total_events"] == 0 and empty["rows"] == []
+    assert set(out["rows"][0]) == {"visited_at", "path", "source", "country", "network"}
     db.execute(text("DROP TABLE visitor_activity"))
 
 def test_explicit_disabled_backend_rejects_even_valid_relay(client, monkeypatch):

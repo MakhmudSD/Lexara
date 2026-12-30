@@ -7,7 +7,7 @@ afterEach(cleanup);
 
 it('shows bounded anonymous activity with unknown states and refresh', () => {
   const onReload = vi.fn();
-  render(<VisitorActivity onReload={onReload} data={{retention_days:7,total_events:1,collection_configured:true,rows:[
+  render(<VisitorActivity onReload={onReload} data={{retention_days:7,total_events:1,collection_configured:true,latest_recorded_at:'2026-12-29T06:00:00Z',rows:[
     {visited_at:'2026-12-29T06:00:00Z',path:'/',source:'github.com',country:'KR',network:null},
   ]}} />);
   expect(screen.getByText('github.com')).toBeTruthy();
@@ -15,6 +15,9 @@ it('shows bounded anonymous activity with unknown states and refresh', () => {
   expect(screen.getByText('Unknown')).toBeTruthy();
   expect(screen.getByText('2026-12-29 06:00')).toBeTruthy();
   expect(screen.getByText(/not unique people/)).toBeTruthy();
+  expect(screen.getByText(/current relay delivery is not verified/)).toBeTruthy();
+  expect(screen.getByText(/Last accepted event/)).toBeTruthy();
+  expect(screen.getByText(/sleeping backend may miss/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:'Refresh'}));
   expect(onReload).toHaveBeenCalledOnce();
 });
@@ -22,6 +25,13 @@ it('shows bounded anonymous activity with unknown states and refresh', () => {
 it('distinguishes disabled collection from no traffic', () => {
   render(<VisitorActivity data={{retention_days:7,total_events:0,collection_configured:false,rows:[]}} />);
   expect(screen.getByText(/collector is not configured/)).toBeTruthy();
+  expect(screen.getByText(/No public visitor activity/)).toBeTruthy();
+});
+
+it('does not equate configured receiver with successful relay delivery', () => {
+  render(<VisitorActivity data={{retention_days:7,total_events:0,collection_configured:true,latest_recorded_at:null,rows:[]}} />);
+  expect(screen.getByText(/secret mismatch/)).toBeTruthy();
+  expect(screen.queryByText(/Last accepted event/)).toBeNull();
   expect(screen.getByText(/No public visitor activity/)).toBeTruthy();
 });
 

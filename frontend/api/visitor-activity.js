@@ -66,13 +66,17 @@ export default async function handler(req, res) {
     const origin = new URL(backend);
     if (origin.protocol !== 'https:' || origin.username || origin.password ||
         origin.pathname !== '/' || origin.search || origin.hash) return done();
-    await fetch(origin.origin + '/visitor-activity/ingest', {
+    // The receiver may be asleep (free-host cold start). This is deliberately
+    // best-effort: one bounded attempt; no wake-up calls, retries or keepalive.
+    // Non-2xx responses, including HMAC mismatches, are not delivery evidence.
+    const receipt = await fetch(origin.origin + '/visitor-activity/ingest', {
       method: 'POST',
       redirect: 'error',
       headers: { 'Content-Type': 'application/json', 'X-Visitor-Time': ts, 'X-Visitor-Signature': signature },
       body: payload,
       signal: AbortSignal.timeout(2000),
     });
+    if (receipt.status !== 204) return done();
   } catch { /* fail open; never log telemetry or retry */ }
   finally { pending -= 1; }
   return done();

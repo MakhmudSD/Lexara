@@ -76,3 +76,33 @@ test('opt-in relay forwards only validated masked metadata + signed payload', as
   await handler(base, res);
   assert.equal(calls.length, 20);
 });
+
+test('a mismatched secret or cold-start timeout is not retried or exposed publicly', async (t) => {
+  t.mock.method(Date, 'now', () => 1798526460000);
+  const saved = {...process.env};
+  t.after(() => { process.env = saved; });
+  Object.assign(process.env, {
+    VERCEL_ENV: 'production',
+    VISITOR_ACTIVITY_COLLECT: '1',
+    VISITOR_ACTIVITY_RELAY_SECRET: 'synthetic-wrong-relay-secret-00000000000',
+    VISITOR_ACTIVITY_BACKEND_ORIGIN: 'https://synthetic.example.invalid',
+  });
+  const req = {method: 'POST', headers: {
+    origin: 'https://lexara-top.vercel.app', 'content-length': '32', 'content-type': 'application/json',
+  }, body: {path: '/', source: 'github.com'}};
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (...args) => {
+    calls.push(args);
+    assert(args[1].signal instanceof AbortSignal);
+    assert.equal(args[1].keepalive, undefined);
+    if (calls.length === 1) return new Response(null, {status:403});
+    throw new DOMException('Synthetic cold-start timeout', 'TimeoutError');
+  });
+  const status = [];
+  const res = {setHeader() {}, status(value) {status.push(value); return this;}, end() {}};
+  await handler(req,res);
+  assert.equal(calls.length,1);
+  await handler(req,res);
+  assert.equal(calls.length,2);
+  assert.deepEqual(status,[204,204]);
+});

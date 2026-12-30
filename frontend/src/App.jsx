@@ -17,6 +17,7 @@ import { LexaraIcon, LexaraLogo } from './assets/LexaraLogo';
 import { useTranslation } from './i18n/useTranslation';
 import './App.css';
 import { clearAuthStorage } from './api/client';
+import { suppressPublicLanding } from './api/visitorActivity';
 
 // Decode JWT exp claim without crypto — backend still validates the signature.
 function isTokenExpired(token) {
@@ -61,6 +62,7 @@ function App() {
 
   // GSAP page transition: fade+slide out, swap state, fade+slide in
   const navigate = (newPage) => {
+    if (newPage !== 'landing') suppressPublicLanding();
     localStorage.setItem('lexara_page', newPage);
     const el = contentRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,7 +87,9 @@ function App() {
 
   // Keep authUser in sync when logout fires from any source (inactivity, 401, etc.)
   useEffect(() => {
-    const sync = () => {
+    const sync = (event) => {
+      if (event.type === 'auth:change' || event.key === null ||
+          event.key === 'authUser' || event.key === 'access_token') suppressPublicLanding();
       try {
         const stored = JSON.parse(localStorage.getItem('authUser'));
         setAuthUser(stored);
@@ -219,6 +223,7 @@ function App() {
     return (
       <RegisterPage
         onSuccess={(user) => {
+          suppressPublicLanding();
           const plan = sessionStorage.getItem('intended_plan');
           sessionStorage.removeItem('intended_plan');
           setAuthUser(user);
@@ -240,6 +245,7 @@ function App() {
     return (
       <LoginPage
         onLogin={(user) => {
+          suppressPublicLanding();
           const plan = sessionStorage.getItem('intended_plan');
           sessionStorage.removeItem('intended_plan');
           setWorkspaceId(localStorage.getItem('workspaceId') || '');
@@ -507,6 +513,7 @@ function App() {
           />
         )}
         {page === 'app' && currentPage === 'mypage' && lazySuspense(<MyPage authUser={authUser} onLogout={() => {
+              suppressPublicLanding();
               localStorage.removeItem('access_token');
               localStorage.removeItem('workspaceId');
               localStorage.removeItem('workspaceName');
