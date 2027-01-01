@@ -960,3 +960,10 @@
   min-width: 60px;
   text-align: center;
 }
+
+/* Visitor activity: keep long network prefixes readable without expanding the page. */
+.visitor-activity-panel { min-width: 0; }
+.visitor-activity-heading { height: auto; min-height: 52px; flex-wrap: wrap; justify-content: space-between; }
+.visitor-activity-heading h2 { margin: 0; font-size: 1rem; }
+.visitor-activity-table { max-width: 100%; overflow-x: auto; }
+.visitor-activity-table table { min-width: 620px; }

@@ -24,3 +24,8 @@ export const getHealth = async () => {
   const response = await client.get('/admin/health');
   return response.data;
 };
+
+export const getVisitorActivity = async () => {
+  const response = await client.get('/admin/visitor-activity');
+  return response.data;
+};

@@ -5,6 +5,7 @@ import { LexaraLogo } from '../assets/LexaraLogo';
 import { useTranslation } from '../i18n/useTranslation';
 import ReviewerDemo, { LEXARA_REPO, ReviewerDemoPreview } from '../components/ReviewerDemo';
 import '../styles/LandingPage.css';
+import { recordPublicLanding } from '../api/visitorActivity';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -194,7 +195,8 @@ function PricingModal({ plan, onClose, onSignUp, onSignIn }) {
   );
 }
 
-export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms }) {
+export default function LandingPage({ onSignIn, onSignUp, onPrivacy, onTerms, anonymousLanding = false }) {
+  useEffect(() => { if (anonymousLanding) recordPublicLanding(); }, [anonymousLanding]);
   const { t, lang, setLang, languageOptions } = useTranslation();
   const [scrolled, setScrolled] = useState(false);
   const [pricingModal, setPricingModal] = useState(null);
